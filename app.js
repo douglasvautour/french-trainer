@@ -1,11 +1,12 @@
 /* Apprenez le français ! — app */
 (function () {
-  const APP_VERSION = '23';
+  const APP_VERSION = '25';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
   const N = window.Nouns;
   const A = window.AdjAdv;
+  const P = window.Preps;
   /* CEFR levels: words from FLELex (levels.js), grammar from the usual order of French courses */
   const LV_LIST = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const LV_NAME = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper intermediate', C1: 'Advanced', C2: 'Proficient' };
@@ -140,10 +141,17 @@
   /* Two modules, each with its own settings and data:
      vp = Verbs & Pronouns (sentences), vb = Verbs (every form of a tense at once) */
   const KEYS = { vp: { s: KEY_S, d: KEY_D }, vb: { s: 'apprenez.vb.settings.v1', d: 'apprenez.vb.data.v1' }, nd: { s: 'apprenez.nd.settings.v1', d: 'apprenez.nd.data.v1' },
-    aa: { s: 'apprenez.aa.settings.v1', d: 'apprenez.aa.data.v1' } };
-  const MOD_NAME = { vp: 'Verbs & Pronouns', vb: 'Verbs', nd: 'Nouns & Determiners', aa: 'Adjectives & Adverbs' };
-  const MOD_SHORT = { vp: 'Verbs & Pronouns', vb: 'Verbs', nd: 'Nouns', aa: 'Adjectives' }; // quiz header, next to four icons
-  const MODS = ['vb', 'vp', 'nd', 'aa'];
+    aa: { s: 'apprenez.aa.settings.v1', d: 'apprenez.aa.data.v1' },
+    pr: { s: 'apprenez.pr.settings.v1', d: 'apprenez.pr.data.v1' } };
+  const MOD_NAME = { vp: 'Verbs & Pronouns', vb: 'Verbs', nd: 'Nouns & Determiners', aa: 'Adjectives & Adverbs', pr: 'Prepositions' };
+  const MOD_SHORT = { vp: 'Verbs & Pronouns', vb: 'Verbs', nd: 'Nouns', aa: 'Adjectives', pr: 'Prepositions' }; // quiz header, next to four icons
+  const MODS = ['vb', 'vp', 'nd', 'aa', 'pr'];
+  const DEFAULT_PR = () => ({
+    num: 10,
+    types: { fill: true, dnd: true, mc: true },
+    forms: { en: true, fr: true, au: false },
+    sources: { basic: true, place: false, time: false, other: false, comp: false, verbs: false, adjs: false, custom: false, review: false, learned: false, incorrect: false },
+  });
   const DEFAULT_AA = () => ({
     num: 10,
     types: { fill: true, dnd: true, mc: true, conv: true },
@@ -168,7 +176,7 @@
     tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'pc', 'imparfait', 'futur'].includes(t.id)])),
     sources: { common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
-  const settingsFor = (m, raw) => (m === 'vb' ? merge(DEFAULT_VB(), raw) : m === 'nd' ? merge(DEFAULT_ND(), raw) : m === 'aa' ? merge(DEFAULT_AA(), raw) : migrateSettings(raw));
+  const settingsFor = (m, raw) => (m === 'vb' ? merge(DEFAULT_VB(), raw) : m === 'nd' ? merge(DEFAULT_ND(), raw) : m === 'aa' ? merge(DEFAULT_AA(), raw) : m === 'pr' ? merge(DEFAULT_PR(), raw) : migrateSettings(raw));
   const dataFor = raw => Object.assign(EMPTY_DATA(), raw || {});
   let mod = 'vp';
   let settings = settingsFor('vp', load(KEY_S, null));
@@ -188,7 +196,8 @@
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
 
   /* ---------------- Learning data ---------------- */
-  const known = id => (mod === 'nd' ? !!N.BY_ID[id] : mod === 'aa' ? !!A.BY_ID[id] : !!V.BY_ID[id]);
+  const PR_USES = new Set(P.PATTERNS.map(p => p.use));
+  const known = id => (mod === 'nd' ? !!N.BY_ID[id] : mod === 'aa' ? !!A.BY_ID[id] : mod === 'pr' ? !!P.BY_ID[id] || PR_USES.has(id) : !!V.BY_ID[id]);
   const knownKey = k => known(k.split('|')[0]); // ignore forms of words no longer in the list
   const reviewKeys = () => Object.keys(data.forms).filter(k => knownKey(k) && !data.forms[k].learnedAt);
   const learnedKeys = () => Object.keys(data.forms).filter(k => knownKey(k) && data.forms[k].learnedAt);
@@ -210,6 +219,7 @@
   function record(q, ok) {
     if (q.nd) return recordN(q, ok);
     if (q.aa) return recordA(q, ok);
+    if (q.pr) return recordP(q, ok);
     const k = V.formKey(q.verb.id, q.tense, V.SLOT[q.pronoun]);
     const now = Date.now();
     const f = data.forms[k] || (data.forms[k] = { streak: 0, correct: 0, wrong: 0, seen: 0, first: now, learnedAt: null });
@@ -227,7 +237,9 @@
   const missedKeys = () => Object.keys(data.missed).filter(k => known(data.missed[k].v)).sort((a, b) => data.missed[b].at - data.missed[a].at);
   const isCustom = id => data.custom.includes(id);
   data.excluded = []; // excluding verbs from lists was removed; nothing stays hidden
-  const groupIds = key => mod === 'aa' ? A.WORDS.filter(x => (key.startsWith('lv') ? aaLevel(x) === key.slice(2) : x.group === key)).map(x => x.id)
+  // Prepositions: a group lists its prepositions, or (verbs and adjectives) its guide topics
+  const prGroupItems = key => { const ws = P.WORDS.filter(x => x.group === key).map(x => x.id); return ws.length ? ws : ((window.GUIDE && window.GUIDE.preps || []).find(g => g.id === key) || { items: [] }).items.map(it => 'g:' + it.id); };
+  const groupIds = key => mod === 'pr' ? prGroupItems(key) : mod === 'aa' ? A.WORDS.filter(x => (key.startsWith('lv') ? aaLevel(x) === key.slice(2) : x.group === key)).map(x => x.id)
     : key.startsWith('lv') ? (mod === 'nd' ? N.NOUNS.filter(n => nounLevel(n) === key.slice(2)).map(n => n.id) : V.VERBS.filter(v => verbLevel(v) === key.slice(2)).map(v => v.id))
     : mod === 'nd' ? N.NOUNS.filter(n => n.group === key).map(n => n.id) : V.VERBS.filter(v => (key === 'common' ? v.common : v.group === +key.slice(1))).map(v => v.id);
   function toggleCustom(id) {
@@ -380,6 +392,13 @@
   }
 
   function settingsProblem() {
+    if (mod === 'pr') {
+      const none = o => !Object.values(o).some(Boolean);
+      if (none(settings.types)) return 'Choose at least one question type in Settings.';
+      if (none(settings.forms)) return 'Choose at least one question form in Settings.';
+      if (none(settings.sources)) return 'Choose some study content in Settings.';
+      return null;
+    }
     if (mod === 'aa') {
       const none = o => !Object.values(o).some(Boolean);
       if (none(settings.types)) return 'Choose at least one question type in Settings.';
@@ -435,7 +454,7 @@
 
   function newQuiz() {
     const problem = settingsProblem();
-    const qs = problem ? [] : mod === 'vb' ? buildVQuestions(settings.num) : mod === 'nd' ? buildNQuestions(settings.num) : mod === 'aa' ? buildAQuestions(settings.num) : buildQuestions(settings.num);
+    const qs = problem ? [] : mod === 'vb' ? buildVQuestions(settings.num) : mod === 'nd' ? buildNQuestions(settings.num) : mod === 'aa' ? buildAQuestions(settings.num) : mod === 'pr' ? buildPQuestions(settings.num) : buildQuestions(settings.num);
     quiz = { qs, i: 0, tries: 0, state: 'ask', draft: '', picked: null, lastOk: null, results: [], done: false, sig: sigOf(), problem: problem || (qs.length ? null : NO_MATCH) };
   }
 
@@ -445,7 +464,7 @@
     quiz.sig = sigOf();
     const keep = quiz.state === 'answered' ? quiz.i + 1 : quiz.i;
     const problem = settingsProblem();
-    const fresh = problem ? [] : (mod === 'vb' ? buildVQuestions : mod === 'nd' ? buildNQuestions : mod === 'aa' ? buildAQuestions : buildQuestions)(Math.max(0, settings.num - keep));
+    const fresh = problem ? [] : (mod === 'vb' ? buildVQuestions : mod === 'nd' ? buildNQuestions : mod === 'aa' ? buildAQuestions : mod === 'pr' ? buildPQuestions : buildQuestions)(Math.max(0, settings.num - keep));
     quiz.qs = quiz.qs.slice(0, keep).concat(fresh);
     if (!quiz.qs.length) { quiz.problem = problem || NO_MATCH; return; }
     quiz.problem = null;
@@ -501,7 +520,7 @@
   function render() {
     const app = $('#app');
     app.innerHTML = '';
-    app.appendChild({ home: viewHome, quiz: viewQuiz, settings: viewSettings, progress: viewProgress, list: viewList, verb: viewVerb, guide: viewGuide, meanings: viewMeanings, noun: viewNoun, nmeanings: viewNMeanings, appsettings: viewAppSettings, aaword: viewAWord, aameanings: viewAMeanings }[view]());
+    app.appendChild({ home: viewHome, quiz: viewQuiz, settings: viewSettings, progress: viewProgress, list: viewList, verb: viewVerb, guide: viewGuide, meanings: viewMeanings, noun: viewNoun, nmeanings: viewNMeanings, appsettings: viewAppSettings, aaword: viewAWord, aameanings: viewAMeanings, prword: viewPWord }[view]());
   }
 
   let toastTimer;
@@ -523,6 +542,7 @@
           <h1>Apprenez le français&nbsp;!</h1>
           <div class="rule"></div>
         </header>
+        ${backupReminder()}
         <ul class="modules">
           <li>
             <button class="module" data-go="quiz" data-mod="vb">
@@ -552,10 +572,22 @@
               <span class="m-chev">${ICON.chev}</span>
             </button>
           </li>
+          <li>
+            <button class="module" data-go="quiz" data-mod="pr">
+              <span class="m-icon aa-icon" aria-hidden="true">à</span>
+              <span class="m-text"><span class="m-title">Prepositions</span><span class="m-sub">à, de, en and ${P.WORDS.length - 3} more · verbs and adjectives + à / de</span></span>
+              <span class="m-chev">${ICON.chev}</span>
+            </button>
+          </li>
         </ul>
       </main>`);
     $$('[data-mod]', node).forEach(b => b.onclick = () => { setModule(b.dataset.mod); go('quiz'); });
     $('[data-act="appsettings"]', node).onclick = () => go('appsettings');
+    const bn = $('[data-act="bk-now"]', node);
+    if (bn) {
+      bn.onclick = saveBackup;
+      $('[data-act="bk-later"]', node).onclick = () => { try { localStorage.setItem('apprenez.backupSnooze', String(Date.now() + DAY)); } catch (e) { /* ignore */ } render(); };
+    }
     return node;
   }
 
@@ -605,7 +637,8 @@
       starBtn.setAttribute('aria-label', on ? 'Remove from Custom list' : 'Add to Custom list');
     };
     setStar();
-    starBtn.onclick = () => { const sid = (q.study || q.verb).id; const on = toggleCustom(sid); setStar(); const nm = q.nd ? q.noun.w : q.aa ? q.word.w : sid; toast(on ? `${nm} added to Custom` : `${nm} removed from Custom`); };
+    if (q.pr && !q.study.id) starBtn.disabled = true; // "nothing" isn't a preposition to star
+    starBtn.onclick = () => { const sid = (q.study || q.verb).id; const on = toggleCustom(sid); setStar(); const nm = q.nd ? q.noun.w : q.aa ? q.word.w : q.pr ? sid : sid; toast(on ? `${nm} added to Custom` : `${nm} removed from Custom`); };
 
     // Question
     const tl = q.label || V.TENSE_LABEL[q.tense];
@@ -619,9 +652,14 @@
     const imp = q.tense === 'imperatif';
     const hintParts = [];
     // each pronoun to type gets its own item, labelled with its type: SUBJECT I • donner • DIRECT it (m.) • INDIRECT to him
-    const SHORT = { subject: 'subj', direct: 'dir', indirect: 'ind', reflexive: 'refl', adverbial: 'adv', determiner: 'det', noun: 'noun', adjective: 'adj', adverb: 'adv' };
+    const SHORT = { subject: 'subj', direct: 'dir', indirect: 'ind', reflexive: 'refl', adverbial: 'adv', determiner: 'det', noun: 'noun', adjective: 'adj', adverb: 'adv', preposition: 'prep' };
     const tagged = (t, en) => `<span class="cue"><abbr class="ptag${en ? '' : ' solo'}" title="${t}">${SHORT[t] || t}</abbr>${en ? esc(en) : ''}</span>`;
-    if (q.aa) {
+    if (q.pr) {
+      const b = q.b;
+      if (b.cue) hintParts.push(tagged('preposition', b.cue));
+      if (b.place) hintParts.push(`<span class="cue" lang="fr">${esc(b.place.w)} <span class="muted">${b.city ? '(city)' : b.place.g === 'p' ? '(pl.)' : b.place.g === 'f' ? '(f.)' : '(m.)'}</span></span>`);
+      if (b.wordId) hintParts.push(`<span lang="fr" class="q-inf later" data-id="${esc(b.wordId)}">${esc(b.wordId)}</span>`);
+    } else if (q.aa) {
       const b = q.b, typeOf = x => (x.t === 'a' ? 'adjective' : 'adverb');
       if (b.isConv) hintParts.push(tagged(typeOf(b.from), b.cueFrom) + '<span class="arrow-s" aria-hidden="true">→</span>' + tagged(typeOf(b.word), b.cueEn));
       else hintParts.push(tagged(b.place ? 'adjective' : typeOf(b.word), b.cueEn));
@@ -638,15 +676,15 @@
     // with a modal, the subject isn't part of the pronoun blank ("Je peux ___ faire")
     else if (askPron && !(q.inner && q.mode === 'pron')) hintParts.push(tagged('subject', q.verb.id === 'falloir' ? 'it' : V.englishSubject(q.pronoun, q.verb)));
     // both verbs when there are two: pouvoir • faire (added below)
-    if (!q.nd && !q.aa) [q.verb].concat(q.inner ? [q.inner] : []).forEach(x => hintParts.push(`<span lang="fr" class="q-inf" data-id="${esc(x.id)}">${esc(x.id)}</span>`));
-    if (askPron && !q.nd && !q.aa) q.cues.forEach(c => hintParts.push(tagged(c.t, c.en)));
+    if (!q.nd && !q.aa && !q.pr) [q.verb].concat(q.inner ? [q.inner] : []).forEach(x => hintParts.push(`<span lang="fr" class="q-inf" data-id="${esc(x.id)}">${esc(x.id)}</span>`));
+    if (askPron && !q.nd && !q.aa && !q.pr) q.cues.forEach(c => hintParts.push(tagged(c.t, c.en)));
     qa.innerHTML = `
       <div class="q-meta">Question ${quiz.i + 1} of ${quiz.qs.length}<span class="dot">·</span>${q.kind === 'mc' ? 'Multiple choice' : q.kind === 'dnd' ? 'Drag and drop' : 'Fill in the blank'}${q.audio ? '<span class="dot">·</span>Audio' : ''}</div>
       <p class="q-tense" lang="fr" style="color:${q.color || TENSE_COLOR[q.tense]}">${esc(tl)}</p>
       <div class="q-rule"></div>
       ${model}<p class="q-text" lang="${q.form === 'fr' ? 'fr' : 'en'}">${sentence}</p>
       ${q.form === 'en' && q.mode !== 'both' ? `<p class="q-scaffold" lang="fr">${scaffold}</p>` : ''}
-      <p class="q-hint">${hintParts.map((h, i) => (i ? `<span class="sep${/class="q-inf[^"]*later/.test(h) ? ' later' : ''}" aria-hidden="true">•</span>` : '') + h).join('')}${q.form === 'en' || q.nd || q.aa ? `<span class="how">${q.kind === 'fill' ? ICON.write : ICON.tap}Answer in French</span>` : ''}</p>`;
+      <p class="q-hint">${hintParts.map((h, i) => (i ? `<span class="sep${/class="q-inf[^"]*later/.test(h) ? ' later' : ''}" aria-hidden="true">•</span>` : '') + h).join('')}${q.form === 'en' || q.nd || q.aa || q.pr ? `<span class="how">${q.kind === 'fill' ? ICON.write : ICON.tap}Answer in French</span>` : ''}</p>`;
     const fillBlank = (txt, ok) => {
       const b = $('.blank-fill', qa); if (!b) return;
       b.textContent = q.before ? txt : cap(txt); // the blank starts the sentence: capital letter
@@ -661,7 +699,7 @@
     const linkVerb = () => $$('span.q-inf', qa).forEach(s => {
       const id = s.dataset.id, a = document.createElement('a');
       a.href = '#'; a.className = 'q-inf def-link'; a.lang = 'fr'; a.textContent = s.textContent;
-      a.onclick = e => { e.preventDefault(); if (q.nd) { nounId = id; nounFrom = 'quiz'; go('noun'); } else if (q.aa) openAA(id, 'quiz'); else { verbId = id; verbFrom = 'quiz'; go('verb'); } };
+      a.onclick = e => { e.preventDefault(); if (q.nd) { nounId = id; nounFrom = 'quiz'; go('noun'); } else if (q.aa) openAA(id, 'quiz'); else if (q.pr) openPR(id, 'quiz'); else { verbId = id; verbFrom = 'quiz'; go('verb'); } };
       $$('.later', qa).forEach(x => x.classList.remove('later'));
       s.replaceWith(a);
     });
@@ -677,7 +715,7 @@
           <label class="field">
             <span class="sr">Your answer</span>
             <input id="answer" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" lang="fr" enterkeyhint="done"
-              placeholder="${q.aa ? (q.b.place ? 'Type the missing words' : q.word.t === 'a' ? 'Type the adjective' : 'Type the adverb') : q.nd ? (q.mode === 'noun' ? 'Type the noun' : q.mode === 'det' ? 'Type the determiner' : 'Type the determiner and noun') : q.mode === 'verb' ? 'Type the missing verb' : q.mode === 'pron' ? 'Type the subject and pronouns' : 'Type the sentence in French'}">
+              placeholder="${q.pr ? 'Type the preposition' : q.aa ? (q.b.place ? 'Type the missing words' : q.word.t === 'a' ? 'Type the adjective' : 'Type the adverb') : q.nd ? (q.mode === 'noun' ? 'Type the noun' : q.mode === 'det' ? 'Type the determiner' : 'Type the determiner and noun') : q.mode === 'verb' ? 'Type the missing verb' : q.mode === 'pron' ? 'Type the subject and pronouns' : 'Type the sentence in French'}">
           </label>
           <div class="accents" aria-label="Accented letters">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'û', 'ù', 'ë'].map(c => `<button type="button" class="key" data-k="${c}">${c}</button>`).join('')}</div>
           <div class="msg" aria-live="polite"><span class="msg-main"></span><span class="msg-sub"></span></div>
@@ -764,7 +802,7 @@
       nextBtn.onclick = advance;
     }
     // Adjectives & Adverbs: the nouns and verbs in the sentence are shaded; tap one to see its page
-    if (q.aa) {
+    if (q.aa || q.pr) {
       const links = (q.b.links || []).concat(q.b.modelLinks || []);
       let any = false;
       [$('.q-conv', qa), q.form === 'fr' ? $('.q-text', qa) : $('.q-scaffold', qa)].forEach(host => { if (host && shadeLinks(host, links)) any = true; });
@@ -772,7 +810,7 @@
     }
     // Audio questions: tap the sentence, or the speaker after it, to hear the whole sentence
     if (q.audio) {
-      const qt = $('.q-text', qa), text = q.nd || q.aa ? q.ans.full : cap(q.ans.full) + '.';
+      const qt = $('.q-text', qa), text = q.nd || q.aa || q.pr ? q.ans.full : cap(q.ans.full) + '.';
       qt.insertAdjacentHTML('beforeend', spkBtn(null));
       qt.classList.add('say-q');
       qt.addEventListener('click', e => { if (e.target.closest('.chip') || e.target.closest('.lk')) return; e.preventDefault(); Speech.say([[text, null]]); });
@@ -1265,6 +1303,67 @@
     saveData();
   }
 
+  /* ---------------- Prepositions ---------------- */
+  function buildPQuestions(n) {
+    const src = settings.sources;
+    const groups = new Set(P.GROUPS.map(g => g.id).filter(g => src[g]));
+    const pats = groups.size ? P.patternsFor(groups) : [];
+    const custom = src.custom ? P.patternsFor(null, new Set(data.custom)) : [];
+    const pool = [...new Set(pats.concat(custom))].map(p => ({ p }));
+    const keyOf = k => k.split('|');
+    if (src.review || src.learned) {
+      const keys = (src.review ? reviewKeys() : []).concat(src.learned ? learnedKeys() : []);
+      keys.forEach(k => { const [use, ans] = keyOf(k); P.PATTERNS.filter(p => p.use === use).forEach(p => pool.push({ p, ans })); });
+    }
+    const missed = src.incorrect ? missedKeys() : [];
+    if (!pool.length && !missed.length) return [];
+    const out = [], used = new Set();
+    for (let tries = 0; out.length < n && tries < n * 60; tries++) {
+      const r = Math.floor(Math.random() * (pool.length + missed.length));
+      let q;
+      if (r >= pool.length) { const m = data.missed[missed[r - pool.length]]; const p = P.PATTERNS[m.pi]; if (!p) continue; q = P.build(p, m.alt, m.place); if (q.ans.full !== m.full) continue; q = finishP(q, m.kind, m.form); }
+      else {
+        const c = pool[r];
+        q = P.build(c.p);
+        if (c.ans && V.norm(q.blank) !== V.norm(c.ans)) continue;
+        q = finishP(q);
+      }
+      if (!q) continue;
+      const k = q.ans.full;
+      if (used.has(k) && used.size < Math.min(P.PATTERNS.length, n)) continue;
+      used.add(k); out.push(q);
+    }
+    return out;
+  }
+  function finishP(b, kindWas, formWas) {
+    const T = settings.types;
+    // "nothing" can't be typed: those are asked only with choices or tiles
+    let kinds = [T.fill && !b.none && 'fill', T.dnd && 'dnd', T.mc && 'mc'].filter(Boolean);
+    let kind = kindWas && (kindWas !== 'fill' || !b.none) ? kindWas : pick(kinds.length ? kinds : [null]);
+    if (!kind) return null;
+    if (kind === 'mc' && P.options(b).length < 3) kind = !b.none && T.fill ? 'fill' : null;
+    if (kind === 'dnd' && P.tiles(b).extras.length < 2) kind = !b.none && T.fill ? 'fill' : null;
+    if (!kind) return null;
+    const forms = formList();
+    let form = formWas || pick(forms);
+    if (form === 'en' && !b.english) { const f = forms.filter(x => x !== 'en'); if (!f.length) return null; form = pick(f); }
+    const G = P.GROUP[b.group];
+    const q = audioForm({ pr: true, b, verb: { id: b.wordId || b.use }, study: { id: b.wordId || '' }, kind, form, label: P.topicOf(b.use), color: G.color,
+      ans: b.ans, before: b.before, after: b.after, english: b.english });
+    if (kind === 'mc') { q.options = V.shuffle([b.blank].concat(P.options(b))); q.correctIndex = q.options.indexOf(b.blank); }
+    if (kind === 'dnd') q.tiles = P.tiles(b);
+    return q;
+  }
+  function recordP(q, ok) {
+    const b = q.b, k = b.key, now = Date.now();
+    recordForm(k, ok, q.kind, q.ans.full, now);
+    data.events.push({ t: now, k, ok: ok ? 1 : 0, ty: q.kind, dt: b.group });
+    const mk = [b.use, q.ans.full].join('|');
+    if (ok) delete data.missed[mk];
+    else data.missed[mk] = { v: b.use, pi: b.p.i, alt: b.alt, place: b.place ? b.place.w : null, kind: q.kind, form: q.form, full: q.ans.full, en: q.english, at: now };
+    saveData();
+  }
+
   /* ---------------- Adjectives & Adverbs ---------------- */
   // shade each linked word (nouns and verbs) in a line of French; returns whether any was found
   function shadeLinks(host, links) {
@@ -1474,6 +1573,21 @@
     nouns: '<p class="foot muted credits">Nouns: frequencies from <a href="http://www.lexique.org/">Lexique 3.83</a> (New, Pallier et al.); genders, plurals, meanings and examples from the English Wiktionary; both used under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 licence</a> (adapted).</p>',
   };
 
+  // a week after the last backup (or once there's something to save), the home screen offers one
+  function backupReminder() {
+    let last = 0, snooze = 0;
+    try { last = +localStorage.getItem('apprenez.lastBackup') || 0; snooze = +localStorage.getItem('apprenez.backupSnooze') || 0; } catch (e) { return ''; }
+    const now = Date.now();
+    if (snooze > now) return '';
+    const hasData = MODS.some(m => { const d = load(KEYS[m].d, null); return d && d.events && d.events.length; });
+    if (!hasData || (last && now - last < 7 * DAY)) return '';
+    const days = last ? Math.floor((now - last) / DAY) : 0;
+    return `<div class="bk-remind" role="status">
+          <p><strong>Time for a backup</strong><br><span class="muted">${last ? `Your last backup was ${days} days ago.` : 'You haven’t saved a backup yet.'} It keeps your progress safe if something happens to this phone.</span></p>
+          <div class="bk-btns"><button class="btn primary" data-act="bk-now">Back up now</button><button class="text-btn" data-act="bk-later">Later</button></div>
+        </div>`;
+  }
+
   /* ---------------- App settings (voice, speed, backup) ---------------- */
   const OS = (() => { const ua = navigator.userAgent; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : /Mac/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'win' : 'other'; })();
   function viewAppSettings() {
@@ -1599,6 +1713,12 @@
     learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'phrases you missed, until you get them right' },
   };
+  const PR_SOURCES = Object.assign(Object.fromEntries(P.GROUPS.map(g => [g.id, { label: g.label, sub: g.sub, level: g.level }])), {
+    custom: { label: 'Custom', sub: 'prepositions you starred' },
+    review: { label: 'In Review', sub: 'uses you’ve been quizzed on' },
+    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    incorrect: { label: 'Incorrect Answers', sub: 'sentences you missed, until you get them right' },
+  });
   const AA_SOURCES = {
     common: { label: 'Common Words', sub: 'the 500 most frequent adjectives and adverbs' },
     g1: { label: 'Frequent Words', sub: 'words 501–2,000' },
@@ -1609,7 +1729,7 @@
     incorrect: { label: 'Incorrect Answers', sub: 'questions you missed, until you get them right' },
   };
   const levelSources = what => Object.fromEntries(LV_LIST.map(l => ['lv' + l, { label: `${l} · ${LV_NAME[l]}`, sub: `${what} first met at ${l}`, level: l }]));
-  const sourcesFor = () => Object.assign({}, mod === 'aa' ? AA_SOURCES : mod === 'nd' ? ND_SOURCES : mod === 'vb' ? Object.fromEntries(Object.entries(SOURCES).map(([k, o]) => [k, VB_SUB[k] ? Object.assign({}, o, { sub: VB_SUB[k] }) : o])) : SOURCES,
+  const sourcesFor = () => mod === 'pr' ? Object.assign({}, PR_SOURCES) : Object.assign({}, mod === 'aa' ? AA_SOURCES : mod === 'nd' ? ND_SOURCES : mod === 'vb' ? Object.fromEntries(Object.entries(SOURCES).map(([k, o]) => [k, VB_SUB[k] ? Object.assign({}, o, { sub: VB_SUB[k] }) : o])) : SOURCES,
     levelSources(mod === 'aa' ? 'words' : mod === 'nd' ? 'nouns' : 'verbs'));
   function sourceCount(key) {
     if (key === 'custom') return data.custom.length;
@@ -1621,7 +1741,7 @@
 
   const audioSub = what => `French ${what}s you can listen to: tap the ${what} or <span class="spk-inline">${ICON.spk}</span><span class="no-voice"> · No French voice on this device yet: see Settings on the home screen.</span>`;
   function viewSettings() {
-    const s = settings, vb = mod === 'vb', nd = mod === 'nd', aa = mod === 'aa';
+    const s = settings, vb = mod === 'vb', nd = mod === 'nd', aa = mod === 'aa', pr = mod === 'pr';
     const left = ['je', 'tu', 'il', 'elle', 'on'], right = ['nous', 'vous', 'ils', 'elles'];
     const node = el(`
       <div class="screen page">
@@ -1650,7 +1770,14 @@
               ${aa ? check('conv', 'Conversion', s.types.conv, 'adjective ↔ adverb, on its own or in a sentence: <span lang="fr">lent → lentement</span>') : ''}
             </div>
             <p class="warn-note" data-warn="types">Select at least one question type.</p>
-            ${aa ? `<h3>Question Form</h3>
+            ${pr ? `<h3>Question Form</h3>
+            <div class="checks" data-set="forms">
+              ${check('en', 'English', s.forms.en, 'Questions are shown in English; answer in French')}
+              ${check('fr', 'French', s.forms.fr, 'Questions are French sentences with a blank')}
+              ${check('au', 'Audio', s.forms.au, audioSub('sentence'))}
+            </div>
+            <p class="warn-note" data-warn="forms">Select at least one question form.</p>
+            <p class="group-note muted">Answers include <span lang="fr">au, aux, du, des</span> when <span lang="fr">à</span> or <span lang="fr">de</span> meets the article. “Nothing” (no preposition) is asked only in Drag and drop and Multiple choice.</p>` : aa ? `<h3>Question Form</h3>
             <div class="checks" data-set="forms">
               ${check('en', 'English', s.forms.en, 'Questions are shown in English; answer in French')}
               ${check('fr', 'French', s.forms.fr, 'Questions are French sentences with a blank')}
@@ -1713,18 +1840,18 @@
               ${check('ment', '<span lang="fr">-ment</span> adverbs' + lvTag(GRAMMAR_LEVEL.ment), s.advs.ment, '<span lang="fr">lentement, prudemment, vraiment</span>')}
               ${check('other', 'Other adverbs' + lvTag(GRAMMAR_LEVEL.other), s.advs.other, '<span lang="fr">bien, vite, souvent, toujours</span>')}
             </div>` : ''}
-            ${vb || nd || aa ? '' : `<h3>Subject Pronouns${lvTag('A1')}</h3>
+            ${vb || nd || aa || pr ? '' : `<h3>Subject Pronouns${lvTag('A1')}</h3>
             <div class="checks two" data-set="pronouns">
               <div>${left.map(p => check(p, `<span lang="fr">${p}</span>`, s.pronouns[p])).join('')}</div>
               <div>${right.map(p => check(p, `<span lang="fr">${p}</span>`, s.pronouns[p])).join('')}</div>
             </div>
             <p class="warn-note" data-warn="pronouns">Select at least one pronoun.</p>`}
-            ${nd || aa ? '' : `<h3>Tenses</h3>
+            ${nd || aa || pr ? '' : `<h3>Tenses</h3>
             <div class="checks" data-set="tenses">
               ${V.TENSES.map(t => check(t.id, `<span lang="fr">${t.label}</span>${lvTag(GRAMMAR_LEVEL[t.id])}`, s.tenses[t.id])).join('')}
             </div>
             <p class="warn-note" data-warn="tenses">Select at least one tense.</p>`}
-            ${vb || nd || aa ? '' : `<h3>Other Verbs</h3>
+            ${vb || nd || aa || pr ? '' : `<h3>Other Verbs</h3>
             <div class="checks" data-set="otherVerbs">
               ${check('modal', 'Modal verbs' + lvTag('A2'), s.otherVerbs.modal, '<span lang="fr">pouvoir, vouloir, devoir, savoir, falloir</span> + infinitive')}
             </div>
@@ -1742,7 +1869,7 @@
               ${Object.entries(sourcesFor()).map(([id, o]) => `${id === 'lvA1' ? '<p class="src-sub">By CEFR level <span class="muted">· from FLELex</span></p>' : ''}
                 <div class="source">
                   <div class="source-row">
-                    ${check(id, o.label, s.sources[id], o.sub)}
+                    ${check(id, o.label + (o.level ? lvTag(o.level) : ''), s.sources[id], o.sub)}
                     <button class="disclose" data-list="${id}" aria-label="Show ${o.label} list">${fmtNum(sourceCount(id))}<span class="chev">${ICON.chev}</span></button>
                   </div>
                 </div>`).join('')}
@@ -1755,10 +1882,10 @@
             <p class="muted">Removes your results and your Custom, In Review, Learned and Incorrect Answers lists for <strong>${esc(MOD_NAME[mod])}</strong> only. The other modules keep their data, and your settings and the verb lists are kept.</p>
             <button class="btn danger" data-act="delete">Delete Data</button>
           </section>
-          ${nd || aa ? '' : CREDIT.lefff + CREDIT.wikt}
+          ${nd || aa || pr ? '' : CREDIT.lefff + CREDIT.wikt}
           ${nd ? CREDIT.nouns : ''}
           ${aa ? CREDIT.adjadv : ''}
-          ${CREDIT.flelex}
+          ${pr ? '<p class="foot muted credits">The sentences and the guide of this module were written for this app.</p>' : CREDIT.flelex}
         </div>
       </div>`);
 
@@ -1769,7 +1896,7 @@
     });
     const warn = () => {
       const none = o => !Object.values(o).some(Boolean);
-      (vb ? ['types', 'tenses', 'sources'] : nd || aa ? ['types', 'forms', 'answerForms', 'sources'] : ['types', 'forms', 'answerForms', 'pronouns', 'tenses', 'sources']).forEach(k => $(`[data-warn="${k}"]`, node).classList.toggle('show', none(s[k])));
+      (vb ? ['types', 'tenses', 'sources'] : pr ? ['types', 'forms', 'sources'] : nd || aa ? ['types', 'forms', 'answerForms', 'sources'] : ['types', 'forms', 'answerForms', 'pronouns', 'tenses', 'sources']).forEach(k => $(`[data-warn="${k}"]`, node).classList.toggle('show', none(s[k])));
     };
     $$('[data-set]', node).forEach(set => {
       const key = set.dataset.set;
@@ -1868,7 +1995,7 @@
   }
 
   // Backup: one .zip with a file for each module
-  const MOD_FILE = { vp: 'verbs-and-pronouns.json', vb: 'verbs.json', nd: 'nouns-and-determiners.json', aa: 'adjectives-and-adverbs.json' };
+  const MOD_FILE = { vp: 'verbs-and-pronouns.json', vb: 'verbs.json', nd: 'nouns-and-determiners.json', aa: 'adjectives-and-adverbs.json', pr: 'prepositions.json' };
   async function saveBackup() {
     const now = new Date();
     const files = MODS.map(m => {
@@ -1929,6 +2056,24 @@
   function listItems() {
     const q = V.strip(V.norm(listSearch));
     const match = (...xs) => !q || xs.some(x => V.strip((x || '').toLowerCase()).includes(q));
+    if (mod === 'pr') {
+      const G = (window.GUIDE && window.GUIDE.preps) || [];
+      const guideItem = gid => { const it = G.flatMap(g => g.items).find(x => x.id === gid); return it && { key: 'g:' + gid, guide: gid, title: it.title, sub: it.list, fr: false, match: it.list }; };
+      const item = id => { if (id.startsWith('g:')) return guideItem(id.slice(2)); const x = P.BY_ID[id]; return x && { key: id, pr: id, title: x.w, sub: x.en, fr: true, star: isCustom(id), match: x.w }; };
+      const useTitle = u => { const it = G.flatMap(g => g.items).find(x => x.id === u); return it ? it.title : P.topicOf(u); };
+      let it;
+      if (listKey === 'review' || listKey === 'learned') {
+        const keys = listKey === 'review'
+          ? reviewKeys().sort((a, b) => (data.forms[b].last || 0) - (data.forms[a].last || 0))
+          : learnedKeys().sort((a, b) => data.forms[b].learnedAt - data.forms[a].learnedAt);
+        it = keys.map(k => { const f = data.forms[k], pk = P.parseKey(k);
+          return { key: k, guide: pk.use, title: pk.ans, fr: true, sub: useTitle(pk.use) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: pk.ans }; });
+      } else if (listKey === 'incorrect') {
+        it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, guide: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
+      } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
+      else it = groupIds(listKey).map(item).filter(Boolean);
+      return it.filter(x => match(x.title, x.sub, x.match));
+    }
     if (mod === 'aa') {
       const wordItem = id => { const x = A.BY_ID[id]; return x && { key: id, aa: id, title: x.w, sub: `${x.en} · ${x.t === 'a' ? 'adjective' : 'adverb'}`, fr: true, star: isCustom(id), match: x.w }; };
       let it;
@@ -2059,6 +2204,8 @@
         if (e.target.closest('.sw-inline') || li.classList.contains('open')) return;
         if (it.noun) { if (N.BY_ID[it.noun]) { nounId = it.noun; nounFrom = 'list'; go('noun'); } return; }
         if (it.aa) { if (A.BY_ID[it.aa]) openAA(it.aa, 'list'); return; }
+        if (it.pr) { openPR(it.pr, 'list'); return; }
+        if (it.guide) { openGuide(it.guide); return; }
         if (!V.BY_ID[it.verb]) return;
         verbId = it.verb; verbFrom = 'list'; go('verb');
       });
@@ -2459,9 +2606,56 @@
     return node;
   }
 
+  /* ---------------- Preposition pages ---------------- */
+  let prId = null, prFrom = 'list';
+  const prBack = [];
+  const openPR = (id, from) => { if (!P.BY_ID[id]) return; prId = id; prFrom = from; prBack.length = 0; go('prword'); };
+  function viewPWord() {
+    const x = P.BY_ID[prId];
+    const G = (window.GUIDE && window.GUIDE.preps) || [];
+    const items = G.flatMap(g => g.items);
+    const backLabel = prBack.length ? prBack[prBack.length - 1] : prFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    // à and de join with le and les; so do compound prepositions ending in de
+    const joins = /(^|\s)(à|de)$/.test(x.w) ? ['le', 'la', "l'", 'les'].map(a => P.contract(x.w, a)) : null;
+    const egN = { le: 'cinéma', la: 'gare', "l'": 'école', les: 'toilettes' };
+    const forms = joins ? `<table class="nf-table"><tr><th></th><th>with le / la / l’ / les</th></tr>
+      ${[['masculine', 0, 'le'], ['feminine', 1, 'la'], ['vowel', 2, "l'"], ['plural', 3, 'les']].map(([lab, i, a]) => `<tr><td class="g">${lab}</td><td lang="fr">${sayIt(esc(joins[i]), joins[i])} <small>${esc(joins[i])}${/'$/.test(joins[i]) ? '' : ' '}${egN[a]}</small></td></tr>`).join('')}
+    </table>` : '';
+    const uses = x.uses.map(u => items.find(it => it.id === u)).filter(Boolean)
+      .map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(it.ex[0][0]), it.ex[0][0])}</span><span class="use-en">${esc(it.ex[0][1])}</span></li>`).join('');
+    const conf = x.confused.map(c => (P.BY_ID[c] ? `<a href="#" class="lk lk-a" data-pr="${esc(c)}" lang="fr">${esc(c)}</a>` : `<span lang="fr">${esc(c)}</span>`)).join(' · ');
+    const G0 = P.GROUP[x.group];
+    const node = el(`
+      <div class="screen page verb-page noun-page pr-page">
+        <header class="bar">
+          <button class="icon back-text" data-act="back" aria-label="Back to ${esc(backLabel)}">${ICON.back}<span>${esc(backLabel)}</span></button>
+          <div class="bar-title"></div>
+          <div class="bar-right"><button class="icon star" data-act="star">${ICON.star}</button><button class="icon" data-act="guide" aria-label="Grammar guide">${ICON.book}</button></div>
+        </header>
+        <div class="content">
+          <h1 class="verb-title" lang="fr">${sayIt(esc(x.w), x.w)}${spkBtn(x.w)}</h1>
+          ${tapHint('example')}
+          <p class="verb-sub">${esc(x.en)} · preposition · ${esc(G0.label)}${lvTag(G0.level)}</p>
+          ${forms}
+          <h3 class="pg-h">Uses</h3>
+          <ul class="uses">${uses}</ul>
+          ${conf ? `<h3 class="pg-h">Often confused with</h3><p class="pg-p">${conf}</p>` : ''}
+        </div>
+      </div>`);
+    $('[data-act="back"]', node).onclick = () => { if (prBack.length) { prId = prBack.pop(); render(); } else go(prFrom); };
+    $('[data-act="guide"]', node).onclick = () => openGuide(x.uses[0]);
+    $$('[data-guide]', node).forEach(a => a.onclick = e => { e.preventDefault(); openGuide(a.dataset.guide); });
+    $$('[data-pr]', node).forEach(a => a.onclick = e => { e.preventDefault(); prBack.push(prId); prId = a.dataset.pr; render(); window.scrollTo(0, 0); });
+    const star = $('[data-act="star"]', node);
+    const setStar = () => { const on = isCustom(x.id); star.classList.toggle('on', on); star.setAttribute('aria-pressed', on); star.setAttribute('aria-label', on ? 'Remove from Custom list' : 'Add to Custom list'); };
+    setStar();
+    star.onclick = () => { const on = toggleCustom(x.id); setStar(); toast(on ? `${x.w} added to Custom` : `${x.w} removed from Custom`); };
+    return node;
+  }
+
   function emptyText(key) {
     return {
-      custom: mod === 'aa' ? 'Tap the star on a quiz question or word page to add the word here.' : mod === 'nd' ? 'Tap the star on a quiz question or noun page to add the noun here.' : 'Tap the star on a quiz question or verb page to add the verb here.',
+      custom: mod === 'pr' ? 'Tap the star on a quiz question or preposition page to add the preposition here.' : mod === 'aa' ? 'Tap the star on a quiz question or word page to add the word here.' : mod === 'nd' ? 'Tap the star on a quiz question or noun page to add the noun here.' : 'Tap the star on a quiz question or verb page to add the verb here.',
       review: 'Forms appear here after you answer them in a quiz.',
       learned: 'Nothing learned yet. Answer a form correctly five times in a row to learn it.',
       incorrect: 'Nothing here. Questions you miss appear here, and leave once you answer them correctly.',
@@ -2527,14 +2721,15 @@
 
   /* ---------------- Grammar guide ---------------- */
   let guideFrom = 'quiz', guideScroll = 0;
-  function openGuide() { guideFrom = view; guideScroll = window.scrollY; go('guide'); }
+  let guideTarget = null;
+  function openGuide(target) { guideFrom = view; guideScroll = window.scrollY; guideTarget = typeof target === 'string' ? target : null; go('guide'); }
   // keep endings like "-eau" or "-s" on one line
   const nw = h => h.replace(/(^|[\s(/·])(-[a-zàâäçéèêëîïôöùûü]+)/g, '$1<span class="nw">$2</span>');
   function viewGuide() {
     const G = window.GUIDE;
     const item = (x, color) => `
-      <section class="gd">
-        <h3 lang="fr"${color ? ` style="color:${color}"` : ''}>${esc(x.title)}${lvTag(GRAMMAR_LEVEL[x.id === 'subj' && !color ? 'subj_pron' : x.id])}</h3>
+      <section class="gd" id="gi-${esc(x.id)}">
+        <h3 lang="fr"${color ? ` style="color:${color}"` : ''}>${esc(x.title)}${mod === 'pr' ? '' : lvTag(GRAMMAR_LEVEL[x.id === 'subj' && !color ? 'subj_pron' : x.id])}</h3>
         <div class="q-rule"></div>
         ${x.list ? `<p class="gd-list" lang="fr">${esc(x.list)}</p>` : ''}
         <p>${esc(x.use)}</p>
@@ -2550,7 +2745,17 @@
           <div class="bar-right"></div>
         </header>
         <div class="content">
-          ${mod === 'aa' ? `<nav class="gd-jump"><a href="#" data-jump="g-adjs">Adjectives</a><a href="#" data-jump="g-advs">Adverbs</a></nav>
+          ${mod === 'pr' ? (() => {
+            const B = ['a', 'de', 'en'], PG = G.preps || [];
+            const short = { place: 'Place', time: 'Time', other: 'Others', comp: 'Compound', verbs: 'Verbs', adjs: 'Adjectives' };
+            const sec = g => (B.includes(g.id) ? `<h3 class="gd-sub" id="g-${g.id}" lang="fr">${esc(g.title)}</h3>` : `<h2 class="gd-h" id="g-${g.id}">${esc(g.title)}${lvTag(g.level)}</h2>`)
+              + `<p class="gd-intro">${esc(g.intro)}</p>` + g.items.map(x => item(x, g.color)).join('');
+            return `<nav class="gd-jump wrap"><a href="#" data-jump="g-basic">Basic</a>${PG.filter(g => !B.includes(g.id)).map(g => `<a href="#" data-jump="g-${g.id}">${short[g.id] || esc(g.title)}</a>`).join('')}</nav>
+              <h2 class="gd-h" id="g-basic">Basic prepositions${lvTag('A1')}</h2>
+              <p class="gd-intro">À, de and en are the three most common prepositions, and the hardest to choose between. Each has its own section below.</p>
+              <nav class="gd-jump"><a href="#" data-jump="g-a" lang="fr">à</a><a href="#" data-jump="g-de" lang="fr">de</a><a href="#" data-jump="g-en" lang="fr">en</a></nav>
+              ${PG.map(sec).join('')}`;
+          })() : mod === 'aa' ? `<nav class="gd-jump"><a href="#" data-jump="g-adjs">Adjectives</a><a href="#" data-jump="g-advs">Adverbs</a></nav>
           <h2 class="gd-h" id="g-adjs">Adjectives</h2>
           ${G.adjs.map(x => item(x, x.id === 'place' ? '#6A3A82' : '#7A4A12')).join('')}
           <h2 class="gd-h" id="g-advs">Adverbs</h2>
@@ -2568,6 +2773,8 @@
       </div>`);
     $('[data-act="close"]', node).onclick = () => { const y = guideScroll; go(guideFrom); if (guideFrom !== 'quiz') requestAnimationFrame(() => window.scrollTo(0, y)); };
     $$('[data-jump]', node).forEach(a => a.onclick = e => { e.preventDefault(); const t = $('#' + a.dataset.jump, node); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); });
+    // opened at one topic (from a preposition page or a list)
+    if (guideTarget) { const id = guideTarget; guideTarget = null; requestAnimationFrame(() => { const t = $('#gi-' + CSS.escape(id), node); if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - 64); }); }
     return node;
   }
 
@@ -2581,7 +2788,8 @@
       forms: new Set(ev.flatMap(e => e.fk || [e.k])).size,
       answered: ev.length,
       wrong: ev.filter(e => !e.ok).length,
-      complete: mod === 'aa'
+      complete: mod === 'pr' ? learnedKeys().filter(k => data.forms[k].learnedAt >= since).length
+        : mod === 'aa'
         ? Object.keys(vs).filter(id => A.BY_ID[id] && vs[id].learned >= A.formsOf(A.BY_ID[id]).length && vs[id].lastLearned >= since).length
         : mod === 'nd'
         ? Object.keys(vs).filter(id => N.BY_ID[id] && vs[id].learned >= N.nForms(N.BY_ID[id]) && vs[id].lastLearned >= since).length
@@ -2684,9 +2892,10 @@
     const dayX = (b, i) => ((nb - 1 - i) % every === 0 ? (unit === 'month' ? fmtDay(b.t, { month: 'short' }) : fmtDay(b.t)) : '');
     // chart 2: questions answered per tense
     // second chart: by tense, or by kind of determiner in Nouns & Determiners
-    const nd = mod === 'nd', aa = mod === 'aa';
-    const perTense = {}; ev.forEach(e => { const t = nd || aa ? (aa && /^[ad]2d|^[ad]2a/.test(e.dt) ? 'conv' : e.dt) : V.parseKey(e.k).tense; perTense[t] = (perTense[t] || 0) + 1; });
-    const cats = aa ? [{ id: 'agree', label: 'Adjective agreement', short: 'accord', color: '#7A4A12' }, { id: 'place', label: 'Adjective position', short: 'place', color: '#6A3A82' },
+    const nd = mod === 'nd', aa = mod === 'aa', pr = mod === 'pr';
+    const perTense = {}; ev.forEach(e => { const t = nd || aa || pr ? (aa && /^[ad]2d|^[ad]2a/.test(e.dt) ? 'conv' : e.dt) : V.parseKey(e.k).tense; perTense[t] = (perTense[t] || 0) + 1; });
+    const cats = pr ? P.GROUPS.map(g => ({ id: g.id, label: g.label, short: { basic: 'à, de, en', place: 'lieu', time: 'temps', other: 'autres', comp: 'composées', verbs: 'verbes', adjs: 'adjectifs' }[g.id], color: g.color }))
+      : aa ? [{ id: 'agree', label: 'Adjective agreement', short: 'accord', color: '#7A4A12' }, { id: 'place', label: 'Adjective position', short: 'place', color: '#6A3A82' },
       { id: 'adv', label: 'Adverbs', short: 'adverbe', color: '#1F6B5C' }, { id: 'conv', label: 'Conversion', short: 'conversion', color: '#225D87' }]
       : nd ? N.KINDS.map(k => ({ id: k.id, label: k.label, short: { def: 'défini', ind: 'indéfini', part: 'partitif', pos: 'possessif', dem: 'démonstratif' }[k.id], color: k.color }))
       : V.TENSES.map(t => ({ id: t.id, label: t.label, short: TENSE_SHORT[t.id], color: TENSE_COLOR[t.id] }));
@@ -2712,14 +2921,14 @@
             <button class="tile" data-to="review">
               <span class="t-chev">${ICON.chev}</span>
               <div class="t-num">${fmtNum(st.forms)}</div>
-              <div class="t-label">${aa ? 'Word forms studied' : nd ? 'Noun forms studied' : 'Verb forms studied'}</div>
+              <div class="t-label">${pr ? 'Uses studied' : aa ? 'Word forms studied' : nd ? 'Noun forms studied' : 'Verb forms studied'}</div>
               <div class="t-note">${fmtNum(st.answered)} ${st.answered === 1 ? 'question' : 'questions'} answered · see In Review</div>
             </button>
             <button class="tile" data-to="learned">
               <span class="t-chev">${ICON.chev}</span>
               <div class="t-num">${fmtNum(st.complete)}</div>
-              <div class="t-label">${aa ? 'Complete words learnt' : nd ? 'Complete nouns learnt' : 'Complete verbs learnt'}</div>
-              <div class="t-note">${aa ? 'every form of an adjective, or an adverb' : nd ? 'every form: singular, plural, feminine' : `every form, in all ${V.TENSES.length} tenses`} · see Learned</div>
+              <div class="t-label">${pr ? 'Uses learnt' : aa ? 'Complete words learnt' : nd ? 'Complete nouns learnt' : 'Complete verbs learnt'}</div>
+              <div class="t-note">${pr ? 'answered right 5 times in a row' : aa ? 'every form of an adjective, or an adverb' : nd ? 'every form: singular, plural, feminine' : `every form, in all ${V.TENSES.length} tenses`} · see Learned</div>
             </button>
             <button class="tile" data-to="incorrect">
               <span class="t-chev">${ICON.chev}</span>
@@ -2737,7 +2946,7 @@
           </section>
 
           <section class="chart" data-chart="tenses">
-            <h2 class="chart-h">${aa ? 'Questions by kind' : nd ? 'Questions by determiner' : 'Questions by tense'}</h2>
+            <h2 class="chart-h">${pr ? 'Questions by group' : aa ? 'Questions by kind' : nd ? 'Questions by determiner' : 'Questions by tense'}</h2>
             ${barChart(tenseBars, { xLabel: b => b.name, rotate: true, values: true, h: 230 })}
             <p class="chart-cap muted"></p>
           </section>
@@ -2748,7 +2957,7 @@
     $$('[data-to]', node).forEach(b => b.onclick = () => { listKey = b.dataset.to; listSearch = ''; listFrom = 'progress'; go('list'); });
     const total = st.answered;
     wireChart($('[data-chart="days"]', node), dayBars, empty ? 'No questions answered yet.' : `Tap a bar to see that ${unitWord}. ${fmtNum(total)} answered in all.`);
-    wireChart($('[data-chart="tenses"]', node), tenseBars, empty ? 'No questions answered yet.' : aa ? 'Tap a bar to see that kind.' : nd ? 'Tap a bar to see that determiner.' : 'Tap a bar to see that tense.');
+    wireChart($('[data-chart="tenses"]', node), tenseBars, empty ? 'No questions answered yet.' : pr ? 'Tap a bar to see that group.' : aa ? 'Tap a bar to see that kind.' : nd ? 'Tap a bar to see that determiner.' : 'Tap a bar to see that tense.');
     return node;
   }
 
@@ -2760,6 +2969,9 @@
     if (!window.AA_DATA) out.push('adjadv-data.js');
     if (!window.GUIDE || !window.GUIDE.adjs) out.push('guide.js');
     if (!window.AdjAdv) out.push('adjadv.js');
+    if (!window.PREP_DATA) out.push('preps-data.js');
+    if (!window.Preps) out.push('preps.js');
+    if (!window.GUIDE || !window.GUIDE.preps) out.push('guide-preps.js');
     if (!window.Verbs) out.push('verbs.js');
     if (!window.Sentences) out.push('sentences.js');
     if (!window.GUIDE) out.push('guide.js');
