@@ -1,0 +1,17 @@
+Adjectives & Adverbs: adjadv-data.js and adjadv-defs.js
+
+Which words and their order (the 5,000 most frequent adjectives and adverbs):
+  Lexique 3.83, Boris New, Christophe Pallier et al., http://www.lexique.org/
+  Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+
+Forms (vert, verte, verts, vertes, bel), meanings, examples and which adjective an adverb comes from:
+  the English Wiktionary (https://en.wiktionary.org), by Wiktionary contributors, extracted by Wiktextract
+  (https://kaikki.org). Licence: CC BY-SA 4.0.
+
+Changes made for this app: words were ranked by Lexique frequency and matched to Wiktionary entries; forms,
+meanings and examples were reformatted; nouns and verbs that go with each word were chosen by hand for common
+words (tools/aa_pairs.txt) or found in Wiktionary example sentences. See tools/extract_adjadv.py.
+
+Both files are adapted from these sources and are shared under the same licence, CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/; full text in data/LICENSE-CC-BY-SA-4.0.txt).
+The CEFR levels of these words come from FLELex: see data/FLELEX-NOTICE.txt.

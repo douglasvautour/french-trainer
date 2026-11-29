@@ -8,7 +8,7 @@ Licence: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 
          https://creativecommons.org/licenses/by-nc/4.0/
 
 FLELex gives, for each word, how often it appears in French textbooks and readers at each CEFR level.
-Changes made for this app: each verb and noun in the app gets one level, the first level at which
+Changes made for this app: each verb, noun, adjective and adverb in the app gets one level, the first level at which
 FLELex records it at least once per million words (a word never that frequent takes the level where
 it is most frequent). Words FLELex doesn't list have no level. Only these levels are kept, not the
 frequencies.

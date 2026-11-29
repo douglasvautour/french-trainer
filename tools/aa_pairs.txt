@@ -1,0 +1,587 @@
+# Hand-picked partners for the most common adjectives and adverbs (Adjectives & Adverbs module).
+# Adjective: word | nouns it goes with | flags | English
+# Adverb:    word | verbs it goes with | flags | English
+# Flags: b goes before the noun, a after, x meaning changes with position (no position questions),
+#   p describes people ("Il est heureux" = "He is happy"), np not used after être, na not used next to a noun,
+#   ns adverb: no sentence questions, ne needs ne… (il ne travaille jamais), skip leave the word out.
+petit | maison chien chat jardin village enfant | b p | small
+bon | repas café idée vin pain film | b | good
+grand | maison ville arbre jardin chambre | xb p | big
+sûr | endroit chemin moyen | a p | sure
+beau | maison jardin journée robe ville voiture | b p | beautiful
+vrai | histoire problème question | xb | true
+jeune | homme femme fille garçon médecin soldat | b p | young
+dernier | train page lettre jour | xb np S nv | last
+juste | prix réponse décision cause | a | fair
+vieux | maison homme femme voiture arbre ami | b p | old
+noir | chat robe voiture chaussure café cheval | a | black
+gros | chien livre problème sac pomme | b p | big
+long | voyage chemin route journée histoire lettre | b | long
+plein | verre bouteille boîte sac | a | full
+blanc | chemise robe mur cheval fleur | a | white
+fou | idée histoire homme | a p | crazy
+prêt | repas dîner valise | a p np- | ready
+possible | solution réponse | a | possible
+nouveau | voiture maison livre film ami appartement | b | new
+rouge | robe voiture fleur pomme vin porte | a | red
+propre | chemise main maison verre | xa | clean
+pauvre | famille pays village | xa p | poor
+joli | robe maison fleur jardin nom fille | b p | pretty
+français | vin livre film cuisine langue | a p | French
+cher | hôtel restaurant voiture vin cadeau | xa | expensive
+dur | travail pain question journée | a | hard
+important | question problème message décision rendez-vous | a | important
+libre | place chambre table | a p | free
+désolé | - | p na | sorry
+froid | eau café nuit vent hiver repas | a | cold
+simple | question réponse idée repas | xa | simple
+pareil | - | skip
+clair | eau ciel couleur réponse idée | a | clear
+bleu | ciel robe chemise mer voiture œil | a | blue
+bas | voix mur table | a | low
+difficile | question travail journée situation choix | a | difficult
+content | - | p na | happy
+haut | mur montagne fenêtre arbre | b | high
+facile | question travail exemple chemin | a | easy
+gentil | homme femme enfant fille garçon voisin | b p | kind
+sale | chemise main verre | xa | dirty
+droit | ligne chemin route | a | straight
+drôle | histoire film idée | xa p | funny
+grave | problème erreur accident maladie | a | serious
+fort | homme café vent bras voix | a p | strong
+doux | voix peau lumière pain vin | a | soft
+malade | enfant homme femme chien | a p | ill
+faux | nom numéro | xb | false
+ancien | maison église ville | xa | old
+différent | idée chose façon couleur | xa | different
+entier | journée année semaine pain | a | whole
+impossible | situation question choix | a | impossible
+prochain | train semaine fois | xb np S nv | next
+humain | corps voix nature | a | human
+nu | pied bras main | a | bare
+vivant | animal langue | a p | alive
+tranquille | endroit quartier nuit soirée village | a p | quiet
+triste | histoire chanson film nouvelle | xa p | sad
+vide | bouteille verre boîte rue salle | a | empty
+mort | feuille arbre animal | a p | dead
+vert | robe pomme feuille herbe porte | a | green
+chaud | café eau soleil pain repas chambre | a | hot
+normal | vie situation temps | a | normal
+étrange | bruit odeur histoire impression | a | strange
+léger | repas vent sac robe | a | light
+sec | pain vin bois herbe | a | dry
+bizarre | bruit odeur idée histoire | a | strange
+sérieux | problème question homme travail | a p | serious
+terrible | accident nouvelle erreur | a | terrible
+lourd | sac valise livre porte | a | heavy
+gris | ciel chat mur voiture | a | grey
+passé | - | skip
+neuf | voiture chaussure robe maison | a | brand new
+ouvert | porte fenêtre magasin livre | a | open
+énorme | arbre maison problème chien | a | huge
+amoureux | - | p na | in love
+capable | - | p na | capable
+super | - | skip
+frais | pain eau poisson lait air | a | fresh
+sombre | couleur ciel chambre nuit | a | dark
+pire | - | skip
+court | histoire chemin robe film | b | short
+dangereux | route animal chemin situation | a p | dangerous
+pur | eau air or | xa | pure
+profond | eau sommeil silence | a | deep
+secret | porte message lettre passage | a | secret
+génial | idée film voyage | a p | great
+inutile | objet effort question | a | useless
+calme | mer soirée quartier village | a p | calm
+militaire | service camp avion | a | military
+riche | famille homme pays ville | a p | rich
+américain | voiture ville film | a p | American
+proche | ville village ami | a p | close
+fier | - | p na | proud
+général | idée règle | a | general
+gauche | main pied bras côté | a np S nv | left
+présent | moment | a | present
+national | fête équipe musée | a np | national
+jaune | fleur robe voiture chemise | a | yellow
+immense | maison forêt jardin ville | a | huge
+allemand | voiture ville | a p | German
+large | rue route chemin fenêtre | a | wide
+exact | heure réponse mot | a | exact
+fin | papier fil | a | thin
+immobile | - | p na | still
+rapide | voiture train cheval réponse | a | fast
+rare | livre fleur animal | a | rare
+nécessaire | - | na | necessary
+rose | robe fleur chemise | a | pink
+merveilleux | voyage journée idée histoire | a | wonderful
+vif | couleur lumière | a | bright
+magnifique | maison jardin journée robe vue | a | magnificent
+unique | chance occasion | xa | unique
+naturel | lumière couleur | a | natural
+spécial | repas cadeau jour | a | special
+entendu | - | skip
+personnel | vie objet | a np | personal
+excellent | idée repas vin film | b | excellent
+public | jardin service place | a np | public
+ridicule | idée histoire chapeau | a | ridiculous
+étranger | langue pays | a | foreign
+politique | question situation | a np | political
+idiot | idée question | a p | stupid
+nombreux | - | skip
+parfait | soirée journée exemple réponse | a | perfect
+sacré | - | skip
+lointain | pays ville | a | distant
+commun | ami langue | a np | shared
+épais | livre mur brouillard | a | thick
+curieux | enfant histoire | xa p | curious
+pâle | visage couleur lumière | a | pale
+stupide | idée question erreur | a p | stupid
+bête | question idée | a p | silly
+blond | cheveu fille garçon | a p | blond
+intéressant | livre idée film question histoire | a | interesting
+chéri | - | skip
+incroyable | histoire voyage nouvelle | a | incredible
+malheureux | homme femme enfant | a p | unhappy
+charmant | village maison homme femme | a p | charming
+perdu | chien objet | a p | lost
+mince | fille garçon femme | a p | thin
+anglais | langue livre jardin | a p | English
+compris | - | skip
+précis | heure réponse idée | a | precise
+intelligent | enfant fille garçon question | a p | intelligent
+horrible | bruit odeur nouvelle | a | horrible
+faible | voix lumière bruit | a p | weak
+moyen | taille âge | a np | average
+sympa | - | skip
+rond | table visage | a | round
+bref | message réponse visite | a | short
+double | - | skip
+formidable | idée film voyage | a | great
+puissant | voiture moteur armée | a p | powerful
+méchant | chien homme | a p | nasty
+étroit | rue chemin couloir | a | narrow
+nerveux | - | p na | nervous
+silencieux | maison rue nuit | a p | silent
+joyeux | fête musique enfant | a p | happy
+véritable | - | skip
+inconnu | homme pays mot | a p | unknown
+fait | - | skip
+social | vie classe | a np | social
+mignon | chat chien bébé enfant | a p | cute
+brillant | soleil étoile idée élève | a p | brilliant
+tendre | pain viande | a p | tender
+sur | - | skip
+honnête | homme travail réponse | a p | honest
+vaste | forêt pays maison | b | vast
+demi | - | skip
+inquiet | - | p na | worried
+brun | cheveu ours | a p | brown
+russe | roman | a p | Russian
+lent | train voiture voix | a p | slow
+suivant | page question exemple | a np S nv | following
+réel | problème danger | a | real
+sauvage | animal fleur chat | a | wild
+particulier | cas raison | a | particular
+soudain | bruit silence | a | sudden
+obscur | coin | a | dark
+fermé | porte fenêtre magasin | a | closed
+utile | conseil objet livre | a | useful
+égal | - | skip
+superbe | robe vue maison | a | superb
+aveugle | homme chien | a p | blind
+britannique | gouvernement armée | a p | British
+vain | - | skip
+violent | vent orage film | a p | violent
+plat | pays pied | a | flat
+éternel | amour vie | a | eternal
+sourd | homme | a p | deaf
+agréable | soirée odeur voyage endroit | a | pleasant
+vague | idée souvenir | a | vague
+principal | rue entrée | a np | main
+maigre | chat chien homme | a p | thin
+coupable | - | p na | guilty
+affreux | bruit odeur | a | awful
+complet | repas hôtel nom | a | complete
+mystérieux | homme message histoire | a p | mysterious
+supérieur | étage partie | a np | upper
+fameux | - | skip
+censé | - | skip
+ferme | voix main | a | firm
+sage | conseil enfant homme | a p | wise
+extraordinaire | voyage histoire | a | extraordinary
+dingue | - | skip
+furieux | - | p na | furious
+minuscule | chambre jardin animal | a | tiny
+jaloux | mari femme | a p | jealous
+invisible | homme mur | a | invisible
+responsable | - | p na | responsible
+fatigué | - | p na | tired
+juif | - | skip
+incapable | - | p na | unable
+cool | - | skip
+sexuel | - | skip
+total | prix silence | a | total
+évident | raison réponse | a | obvious
+saint | - | skip
+brave | - | x p na | brave
+sensible | peau sujet | a p | sensitive
+célèbre | acteur chanteur film livre | b p | famous
+cruel | homme jeu | a p | cruel
+humide | air herbe | a | damp
+solide | table mur | a | solid
+voisin | maison village pays | a | neighbouring
+précieux | pierre conseil temps | a | precious
+intérieur | cour poche | a np | inside
+gras | papier cheveu | a | greasy
+enchanté | - | skip
+innocent | homme enfant | a p | innocent
+italien | restaurant cuisine film | a p | Italian
+semblable | - | skip
+gai | chanson couleur | a p | cheerful
+malin | enfant garçon | a p | clever
+fragile | santé vase | a p | fragile
+digne | - | skip
+noble | famille cœur | a p | noble
+fidèle | ami chien | a p | faithful
+net | - | skip
+muet | film | a p | silent
+futur | mari femme | b np | future
+délicat | situation question | a | delicate
+familier | visage voix | a | familiar
+privé | vie jardin | a np | private
+prudent | - | p na | careful
+délicieux | repas gâteau café vin | a | delicious
+doré | cadre | a | golden
+extrême | - | skip
+pressé | - | p na | in a hurry
+électrique | voiture guitare | a np | electric
+moderne | ville maison | a | modern
+élevé | prix | a | high
+habituel | place chemin | a | usual
+central | place | a np | central
+maudit | - | skip
+douloureux | souvenir | a | painful
+absurde | idée situation | a | absurd
+officiel | langue visite | a np | official
+serré | - | skip
+magique | pouvoir | a | magic
+aimable | homme femme | a p | kind
+physique | travail force | a np | physical
+royal | famille palais | a np | royal
+raisonnable | prix choix idée | a p | reasonable
+glacé | eau thé | a | iced
+absolu | silence | a | absolute
+divin | - | skip
+las | - | skip
+vierge | page | a np | blank
+assis | - | p na | sitting
+moral | - | skip
+fixe | - | skip
+populaire | quartier chanson | a | popular
+âgé | homme femme dame | a p | elderly
+intime | - | skip
+exprès | - | skip
+foutu | - | skip
+étonnant | nouvelle histoire | a | surprising
+féminin | voix | a np | feminine
+régulier | travail | a | regular
+civil | - | skip
+discret | homme | a p | discreet
+tiède | eau café | a | lukewarm
+direct | train vol | a | direct
+urgent | message appel | a | urgent
+ordinaire | journée vie | a | ordinary
+familial | repas maison | a np | family
+confus | - | p na | confused
+amusant | jeu histoire film | a | funny
+marrant | - | skip
+compliqué | problème question situation | a | complicated
+armé | homme | a p | armed
+quotidien | vie travail | a np | daily
+tendu | - | skip
+raide | escalier | a | steep
+généreux | homme cadeau | a p | generous
+lumineux | appartement chambre | a | bright
+brûlant | café soleil | a | burning hot
+moche | - | skip
+chinois | restaurant | a p | Chinese
+mouillé | chemise | a | wet
+fini | - | skip
+ivre | - | p na | drunk
+espagnol | vin | a p | Spanish
+roux | cheveu chat | a | red
+endormi | - | p na | asleep
+laid | homme maison | a p | ugly
+sain | - | skip
+brutal | homme | a p | brutal
+franc | - | skip
+arrière | - | skip
+cassé | verre bras | a | broken
+absent | - | p na | absent
+mortel | - | skip
+paisible | village nuit | a | peaceful
+connu | - | skip
+intact | - | skip
+professionnel | vie | a np | professional
+médical | dossier | a np | medical
+nocturne | - | skip
+interminable | voyage journée | a | endless
+lâche | - | skip
+attentif | élève | a p | attentive
+modeste | maison | a p | modest
+sincère | ami | a p | sincere
+amer | café goût | a | bitter
+marié | homme femme | a p | married
+grec | île | a p | Greek
+international | aéroport | a np | international
+timide | enfant garçon fille | a p | shy
+pénible | travail voyage | a | tiring
+local | marché | a np | local
+pourri | - | skip
+extérieur | mur | a np | outside
+courageux | homme soldat | a p | brave
+catholique | église | a p | Catholic
+solitaire | homme | a p | lonely
+vilain | chien | b p | naughty
+religieux | fête | a np | religious
+définitif | réponse | a | final
+visible | - | skip
+fichu | - | skip
+sévère | professeur | a p | strict
+élégant | robe femme | a p | elegant
+feu | - | skip
+préféré | livre chanson film | a np | favourite
+suprême | - | skip
+idéal | endroit | a | ideal
+admirable | - | skip
+brusque | mouvement | a | abrupt
+final | - | skip
+chouette | - | skip
+gratuit | billet entrée | a | free
+dégueulasse | - | skip
+fantastique | voyage idée | a | fantastic
+aigu | voix cri | a | high-pitched
+insupportable | bruit | a | unbearable
+lisse | peau | a | smooth
+exceptionnel | - | skip
+rude | - | skip
+classique | musique | a np | classical
+suffisant | - | skip
+portable | téléphone | a np | portable
+blessé | soldat | a p | injured
+transparent | eau | a | transparent
+infini | - | skip
+communiste | parti | a np | communist
+misérable | - | skip
+récent | film | a | recent
+actuel | situation | a np | current
+géant | - | skip
+musical | - | skip
+soviétique | - | skip
+surpris | - | p na | surprised
+imbécile | - | skip
+fatal | - | skip
+arabe | langue | a p S | Arabic
+banal | - | skip
+aérien | - | skip
+tragique | accident | a | tragic
+indifférent | - | p na | indifferent
+enfantin | - | skip
+immédiat | - | skip
+ultime | - | skip
+grossier | - | skip
+sinistre | - | skip
+adorable | enfant chat | a p | adorable
+chic | restaurant | a | smart
+effrayant | histoire film | a | frightening
+chrétien | - | skip
+ennuyeux | film livre | a p | boring
+coupé | - | skip
+ennemi | armée | a np | enemy
+rempli | - | skip
+parisien | café | a p | Parisian
+mauvais | film repas idée nouvelle note | b | bad
+heureux | homme femme enfant famille | a p | happy
+injuste | décision loi | a p | unfair
+amical | geste conseil | a p | friendly
+essentiel | question rôle | a | essential
+fabuleux | voyage histoire | a | fabulous
+romantique | soirée dîner film | a p | romantic
+carré | table boîte | a | square
+abandonné | maison village chien | a | abandoned
+patient | - | p na | patient
+occupé | - | p na | busy
+honteux | - | p na | ashamed
+sympathique | homme femme voisin | a p | nice
+précédent | page semaine | a np S nv | previous
+souple | cuir corps | a | flexible
+intense | chaleur douleur lumière | a | intense
+indispensable | outil | a | essential
+violet | fleur robe | a | purple
+désagréable | odeur bruit voix | a p | unpleasant
+mondial | guerre | a np | world
+pratique | conseil objet | a | practical
+efficace | moyen méthode | a | effective
+conscient | - | p na | aware
+hostile | - | p na | hostile
+mûr | pomme fruit | a | ripe
+historique | quartier moment | a | historic
+naïf | garçon fille question | a p | naive
+mou | lit | a | soft
+impatient | - | p na | impatient
+probable | - | na | likely
+économique | voiture situation | a | economic
+confortable | lit fauteuil chambre hôtel | a | comfortable
+technique | problème | a | technical
+correct | réponse | a | correct
+splendide | journée vue maison | a | splendid
+désespéré | - | p na | desperate
+étonné | - | p na | surprised
+japonais | jardin restaurant | a p | Japanese
+remarquable | travail | a p | remarkable
+logique | réponse idée | a | logical
+maladroit | geste | a p | clumsy
+impressionnant | spectacle | a | impressive
+caché | trésor porte | a | hidden
+agressif | chien | a p | aggressive
+interdit | film | a | forbidden
+européen | pays | a p | European
+disponible | place chambre | a p | available
+original | idée cadeau | a | original
+positif | réponse | a | positive
+négatif | réponse | a | negative
+flou | image photo | a | blurred
+cuit | pain | a | cooked
+actif | - | p na | active
+permanent | contact | a | permanent
+identique | - | na | identical
+bruyant | rue voisin quartier | a p | noisy
+satisfait | - | p na | satisfied
+strict | règle professeur | a p | strict
+traditionnel | cuisine fête | a | traditional
+adulte | - | p na | adult
+poli | enfant garçon | a p | polite
+favori | - | skip
+isolé | village maison | a | isolated
+pris | - | skip
+café | - | skip
+menu | - | skip
+courant | - | skip
+gamin | - | skip
+sexy | - | skip
+salaud | - | skip
+saoul | - | skip
+débile | - | skip
+vidéo | - | skip
+ras | - | skip
+instant | - | skip
+parti | - | skip
+reçu | - | skip
+quatrième | - | skip
+soi-disant | - | skip
+minable | - | skip
+# ---- adverbs ----
+bien | chanter dormir travailler danser parler | | well
+ici | travailler habiter manger rester | | here
+très | - | skip
+jamais | travailler manger dormir | ne | never
+toujours | travailler chanter | | always
+maintenant | partir manger travailler | | now
+déjà | partir | | already
+vraiment | - | skip
+beaucoup | travailler manger lire dormir parler | | a lot
+mieux | - | skip
+vite | marcher courir manger parler | | quickly
+assez | - | skip
+peu | manger dormir parler | | little
+mal | dormir chanter danser | | badly
+loin | habiter | | far away
+tard | arriver rentrer | | late
+longtemps | dormir attendre | | for a long time
+demain | partir arriver travailler | | tomorrow
+aujourd'hui | travailler partir | | today
+ailleurs | habiter manger | | elsewhere
+parfois | chanter danser | | sometimes
+souvent | voyager lire chanter | | often
+ensemble | travailler manger chanter danser | pl | together
+fort | parler crier | | loudly
+là-bas | habiter travailler | | over there
+juste | - | skip
+bientôt | partir arriver | | soon
+partout | chercher voyager | | everywhere
+hier | - | skip
+tôt | arriver partir | | early
+debout | - | skip
+exactement | - | skip
+doucement | parler marcher chanter | | gently
+soudain | - | skip
+simplement | - | skip
+sûrement | - | skip
+complètement | - | skip
+lentement | marcher parler manger | | slowly
+derrière | - | skip
+absolument | - | skip
+devant | marcher | | in front
+justement | - | skip
+haut | parler sauter | | high
+guère | - | skip
+davantage | - | skip
+autrefois | - | skip
+parfaitement | - | ns | perfectly
+évidemment | - | ns | of course
+brusquement | - | ns | suddenly
+certainement | - | ns | certainly
+point | - | skip
+probablement | - | ns | probably
+lors | - | skip
+finalement | - | ns | finally
+également | - | ns | also
+autrement | - | skip
+immédiatement | partir répondre | | immediately
+naturellement | - | ns | naturally
+heureusement | - | ns | fortunately
+rapidement | marcher manger répondre travailler | | quickly
+certes | - | skip
+marre | - | skip
+apparemment | - | ns | apparently
+quelquefois | chanter voyager | | sometimes
+légèrement | - | ns | slightly
+directement | répondre partir | | directly
+droit | marcher | | straight
+franchement | parler répondre | | frankly
+longuement | parler | | at length
+sérieusement | travailler parler | | seriously
+bref | - | skip
+volontiers | - | skip
+demi | - | skip
+entièrement | - | ns | entirely
+bas | parler | | quietly
+vaguement | - | ns | vaguely
+malheureusement | - | ns | unfortunately
+auparavant | - | skip
+cher | - | skip
+profondément | dormir | | deeply
+forcément | - | ns | necessarily
+particulièrement | - | ns | particularly
+totalement | - | ns | totally
+précisément | - | ns | precisely
+uniquement | - | ns | only
+rarement | voyager sortir | | rarely
+réellement | - | ns | really
+tranquillement | marcher dormir lire | | calmly
+suffisamment | - | skip
+soigneusement | travailler écrire | | carefully
+jusque-là | - | skip
+clairement | parler répondre | | clearly
+récemment | - | ns | recently
+vivement | - | ns | keenly
+drôlement | - | ns | funnily
+décidément | - | skip
+régulièrement | travailler voyager | | regularly
+personnellement | - | ns | personally
+gentiment | répondre parler | | kindly
+voire | - | skip
+çà | - | skip
+vachement | - | skip
+carrément | - | ns | totally
+facilement | - | ns | easily

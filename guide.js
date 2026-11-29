@@ -235,3 +235,69 @@ window.GUIDE.dets = [
     ex: [['Cet hôtel est trop cher.', 'This hotel is too expensive.'], ['Tu préfères cette robe-ci ou cette robe-là ?', 'Do you prefer this dress or that one?']],
   },
 ];
+
+/* ---------------- Adjectives & Adverbs ---------------- */
+window.GUIDE.adjs = [
+  {
+    id: 'agree', title: 'Agreement', list: 'vert, verte, verts, vertes',
+    use: 'An adjective takes the gender and number of the noun or pronoun it describes: masculine or feminine, singular or plural. It agrees after être too: la robe est verte, elles sont contentes.',
+    rules: [
+      ['Feminine: add -e', 'vert → verte, grand → grande; no change if it already ends in -e: rapide, rouge'],
+      ['Plural: add -s', 'vert → verts, verte → vertes; no change after -s or -x: français, heureux'],
+      ['-eux → -euse', 'heureux → heureuse, sérieux → sérieuse'],
+      ['-if → -ive', 'actif → active, naïf → naïve'],
+      ['-er → -ère', 'cher → chère, léger → légère'],
+      ['Double the consonant', 'bon → bonne, gentil → gentille, cruel → cruelle, ancien → ancienne'],
+      ['-al → -aux', 'normal → normaux (but normale, normales in the feminine)'],
+      ['Masculine and feminine together', 'the masculine plural: Paul et Marie sont contents'],
+      ['Some never change', 'marron, orange, super, cool: des chaussures marron'],
+    ],
+    ex: [['Elle porte une robe verte.', 'She is wearing a green dress.'], ['Les enfants sont heureux.', 'The children are happy.'], ['Nous sommes contentes.', 'We (f.) are happy.']],
+  },
+  {
+    id: 'beau', title: 'beau, nouveau, vieux', list: 'beau / bel / belle · nouveau / nouvel / nouvelle · vieux / vieil / vieille',
+    use: 'Five adjectives have a special masculine form before a noun that starts with a vowel or a silent h, so that they flow into the noun: bel, nouvel, vieil, fol, mol.',
+    rules: [
+      ['Before a vowel', 'un bel arbre, un nouvel ami, un vieil homme'],
+      ['Before a consonant', 'un beau jardin, un nouveau livre, un vieux chien'],
+      ['Feminine', 'belle, nouvelle, vieille: une belle maison'],
+      ['Plural', 'beaux, nouveaux, vieux: de beaux arbres'],
+    ],
+    ex: [['C’est un bel appartement.', 'It’s a beautiful apartment.'], ['J’ai un nouvel ami.', 'I have a new friend.']],
+  },
+  {
+    id: 'place', title: 'Position', list: 'une maison verte · une belle maison',
+    use: 'Most adjectives go after the noun: colours, nationalities, shapes, and longer adjectives (une voiture rouge, un film intéressant). A few short, common ones go before it.',
+    rules: [
+      ['BAGS: before the noun', 'Beauty (beau, joli), Age (jeune, vieux, nouveau), Goodness (bon, mauvais, gentil), Size (grand, petit, gros, long)'],
+      ['Some change meaning', 'un ancien ami (a former friend) / une maison ancienne (an old house); ma propre chambre (my own room) / une chambre propre (a clean room)'],
+      ['des → de before an adjective', 'in careful French: de belles maisons (des belles maisons is common when speaking)'],
+    ],
+    ex: [['Nous avons une belle maison.', 'We have a beautiful house.'], ['C’est un film intéressant.', 'It’s an interesting film.'], ['Il a un petit chien noir.', 'He has a small black dog.']],
+  },
+];
+window.GUIDE.advs = [
+  {
+    id: 'ment', title: 'Adverbs in -ment', list: 'lent → lentement',
+    use: 'Most adverbs of manner (how something is done) are made from an adjective, like English -ly. They never change: no agreement.',
+    rules: [
+      ['Feminine + -ment', 'lent → lente → lentement, heureux → heureuse → heureusement'],
+      ['After a vowel: masculine + -ment', 'vrai → vraiment, poli → poliment, absolu → absolument'],
+      ['-ant → -amment', 'constant → constamment, bruyant → bruyamment'],
+      ['-ent → -emment', 'prudent → prudemment, récent → récemment (both said “-amment”)'],
+      ['Some take -ément', 'précis → précisément, profond → profondément, énorme → énormément'],
+      ['Irregular', 'bon → bien, mauvais → mal, gentil → gentiment, bref → brièvement'],
+    ],
+    ex: [['Il parle lentement.', 'He speaks slowly.'], ['Elle conduit prudemment.', 'She drives carefully.']],
+  },
+  {
+    id: 'other', title: 'Other adverbs', list: 'bien, mal, vite, souvent, toujours, beaucoup, ici…',
+    use: 'Many common adverbs don’t end in -ment. They say how (bien, mal, vite), how often (souvent, parfois, toujours), how much (beaucoup, peu, trop), when (demain, bientôt, tard) or where (ici, loin, partout).',
+    rules: [
+      ['Position', 'usually right after the verb: Il travaille beaucoup. Elle chante bien.'],
+      ['ne … jamais', 'jamais needs ne before the verb: Il ne travaille jamais.'],
+      ['Compound tenses', 'short adverbs go between the auxiliary and the participle: J’ai bien dormi.'],
+    ],
+    ex: [['Nous voyageons souvent.', 'We often travel.'], ['Tu marches vite.', 'You walk fast.'], ['Elle ne mange jamais ici.', 'She never eats here.']],
+  },
+];

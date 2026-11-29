@@ -178,7 +178,7 @@
     return { slots: [b.ans.acceptBlank], extras: options(b, n, 4) };
   }
 
-  const API = { NOUNS, BY_ID, COMMON, KINDS, KIND, OWNERS, VARIANT_LABEL, variants, isPlural, genderOf, wordOf, altsOf, formKey, parseKey, nForms,
+  const API = { NOUNS, BY_ID, COMMON, NO_IND, KINDS, KIND, OWNERS, VARIANT_LABEL, variants, isPlural, genderOf, wordOf, altsOf, formKey, parseKey, nForms,
     determiner, join, elides, kindOk, build, options, tiles, nounEnglish, POS_EN };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Nouns = API;
