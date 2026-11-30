@@ -1,23 +1,24 @@
 # Apprenons le français !
 
-An installable iPhone web app (PWA) for practising French grammar: verbs, pronouns, nouns, determiners, adjectives, adverbs, prepositions and conjunctions.
+An installable iPhone web app (PWA) for practising French grammar: verbs, pronouns, nouns, determiners, adjectives, adverbs, prepositions, conjunctions and questions.
 
 Created by Douglas Vautour, who designed the app and directed its development. Claude (Anthropic’s AI assistant) contributed:
-- the app code: screens, the six modules’ question types, settings, lists, progress charts, backups and offline support
+- the app code: screens, the seven modules’ question types, settings, lists, progress charts, backups and offline support
 - the conjugation engine, answer checking and the question builders
 - the scripts that extract verbs, nouns, adjectives, adverbs, meanings and CEFR levels from the Lefff, Lexique, Wiktionary and FLELex
-- the grammar guides and the hand-written sentences of the Prepositions and Conjunctions modules
+- the grammar guides and the hand-written sentences of the Prepositions, Conjunctions and Questions modules
 - audio with the device’s French voices, and the mockups used to plan each module
 
 All progress is stored on the device.
 
-Six modules, each with its own settings, lists and progress:
+Seven modules, each with its own settings, lists and progress:
 - **Verbs** – every form of one tense at once (fill in the blank, or drag and drop)
 - **Verbs & Pronouns** – sentences with object, reflexive, *y* and *en* pronouns, and modal verbs
 - **Nouns & Determiners** – 5,000 nouns with le/la/l'/les, un/une/des, du/de la/de l', possessives and demonstratives
 - **Adjectives & Adverbs** – 5,000 adjectives and adverbs: agreement, position, adverbs, and conversions (lent → lentement)
 - **Prepositions** – à, de, en and 31 more, compound prepositions, and verbs and adjectives followed by à or de, with a full guide
 - **Conjunctions** – 47 conjunctions and their preposition twins, the mood each one takes (indicative; conditional and subjunctive optional), Form Matching and Join the Sentences, with a full guide
+- **Questions** – yes-or-no questions, question words, answering (*oui, si, non*) and indirect questions, in three registers (intonation, *est-ce que*, inversion), with Change the Form and Ask the Question, and a full guide
 
 Backups (the gear icon on the home screen → Save Backup) are one .zip with a JSON file per module; Restore takes the .zip or a single module's file.
 
@@ -40,6 +41,7 @@ Backups (the gear icon on the home screen → Save Backup) are one .zip with a J
 - `adjadv.js` – builds the adjective and adverb questions (MIT)
 - `preps-data.js`, `preps.js`, `guide-preps.js` – the Prepositions module: sentence patterns, question builder and guide, all written for this app (MIT)
 - `conj-data.js`, `conj.js`, `guide-conj.js` – the Conjunctions module: words, sentence patterns, Join the Sentences items, question builder and guide, all written for this app (MIT)
+- `ques-data.js`, `ques.js`, `guide-ques.js` – the Questions module: question words, the questions in three registers, answering and indirect-question sentences, question builder and guide, all written for this app (MIT)
 - `levels.js` – CEFR levels (A1–C2) of the verbs, nouns, adjectives and adverbs, from FLELex (CC BY-NC 4.0), built by `tools/extract_levels.py`; see `data/FLELEX-NOTICE.txt`
 - `tools/` – the scripts, English glosses and lists used to build the data files
 - `sw.js`, `manifest.webmanifest`, `icons/`, `fonts/` – offline support, Home Screen icon, fonts
@@ -55,7 +57,7 @@ Always open the app from the Home Screen icon.
 ## Updating
 **On iPhone:** there’s nothing to download or reinstall. When a new version is on the site, close the app completely (swipe it up and away in the app switcher) and open it again while online, then do that a second time: the first opening fetches the new version and the second one uses it. Your progress and settings are kept. The version number is at the bottom of Settings (the gear icon on the home screen).
 
-**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v27` to `apprenez-v28`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
+**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v28` to `apprenez-v29`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
 
 ## Updating the verb meanings
 Download the French verbs file from kaikki.org (dictionary → French → part of speech: Verb), then run
@@ -78,7 +80,7 @@ Settings on the home screen (the gear icon) → **Save Backup** saves all module
 Audio uses the device's own French voice (the browser's Web Speech API), so there are no sound files. The app picks the best French voice it finds; you can choose another and the speed under Settings on the home screen, which also explains how to download better voices on iPhone, Mac, Windows and Android. Without a French voice, the speakers are hidden and Audio questions become ordinary French questions.
 
 ## Credits and licences
-- **App code** (`index.html`, `sw.js`, `tools/*.py` and every `.js` file not listed below), the **guides and hand-written sentences** (`guide.js`, `guide-preps.js`, `guide-conj.js`, `preps-data.js`, `conj-data.js`) and the **English glosses and lists** in `tools/`: MIT License, © Douglas Vautour (see `LICENSE`).
+- **App code** (`index.html`, `sw.js`, `tools/*.py` and every `.js` file not listed below), the **guides and hand-written sentences** (`guide.js`, `guide-preps.js`, `guide-conj.js`, `guide-ques.js`, `preps-data.js`, `conj-data.js`, `ques-data.js`) and the **English glosses and lists** in `tools/`: MIT License, © Douglas Vautour (see `LICENSE`).
 - **Verb conjugations and sentence patterns**: this app uses the **Lefff** (Lexique des Formes Fléchies du Français) by Benoît Sagot, Inria, distributed under the **LGPL-LR** (Lesser General Public License for Linguistic Resources). The conjugations were obtained from the `french-verbs-lefff` package of [RosaeNLG](https://github.com/RosaeNLG/rosaenlg); the verb syntax (subcategorisation frames) from the Lefff's own distribution (gitlab.inria.fr/almanach/alexina/lefff: `v.ilex`, `v_new.ilex`, `v-phd.ilex`, `otherlex2lefff/v-lglex.lex`). `data/lefff-verbs.tsv`, `data/lefff-frames.tsv` and `verbs-data.js` are modified versions of the Lefff (subsets of verbs, regrouped, reduced and compressed, with a few corrections listed at the top of the TSV) and remain under LGPL-LR; see `data/LICENSE-LGPLLR.txt`. The data is provided without warranty.
 - **Verb meanings and examples** (`definitions.js`): from the **English Wiktionary** (https://en.wiktionary.org), by Wiktionary contributors, licensed under **Creative Commons Attribution-ShareAlike 4.0** (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Extracted with Wiktextract (https://kaikki.org, Ylonen 2022). Changes: only the verb senses of each infinitive are kept, labels are taken from the entries' qualifiers, and at most three short examples are kept per sense; the text is otherwise unchanged. `definitions.js` is shared under CC BY-SA 4.0 too (see `data/WIKTIONARY-NOTICE.txt`). Each verb's Meanings screen links to its Wiktionary entry.
 - **Nouns, adjectives and adverbs** (`nouns-data.js`, `noun-defs.js`, `adjadv-data.js`, `adjadv-defs.js`): frequencies from **Lexique 3.83** (New, Pallier et al.) and forms, meanings and examples from the **English Wiktionary**, both CC BY-SA 4.0; see `data/NOUNS-NOTICE.txt` and `data/ADJADV-NOTICE.txt`.

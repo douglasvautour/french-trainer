@@ -1,7 +1,7 @@
 /* Offline support: cache the app shell, and Google Fonts once they've loaded. */
-const VERSION = 'apprenez-v27';
+const VERSION = 'apprenez-v28';
 const SHELL = [
-  './', 'index.html', 'app.js', 'verbs.js', 'verbs-data.js', 'sentences.js', 'guide.js', 'definitions.js', 'nouns-data.js', 'nouns.js', 'levels.js', 'adjadv-data.js', 'adjadv.js', 'adjadv-defs.js', 'preps-data.js', 'preps.js', 'guide-preps.js', 'conj-data.js', 'conj.js', 'guide-conj.js', 'noun-defs.js', 'manifest.webmanifest',
+  './', 'index.html', 'app.js', 'verbs.js', 'verbs-data.js', 'sentences.js', 'guide.js', 'definitions.js', 'nouns-data.js', 'nouns.js', 'levels.js', 'adjadv-data.js', 'adjadv.js', 'adjadv-defs.js', 'preps-data.js', 'preps.js', 'guide-preps.js', 'conj-data.js', 'conj.js', 'guide-conj.js', 'ques-data.js', 'ques.js', 'guide-ques.js', 'noun-defs.js', 'manifest.webmanifest',
   'fonts/montserrat-400.woff', 'fonts/montserrat-600.woff', 'fonts/crimson-400.woff', 'fonts/crimson-700.woff',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
