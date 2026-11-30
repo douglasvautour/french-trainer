@@ -8,6 +8,7 @@ Five modules, each with its own settings, lists and progress:
 - **Nouns & Determiners** – 5,000 nouns with le/la/l'/les, un/une/des, du/de la/de l', possessives and demonstratives
 - **Adjectives & Adverbs** – 5,000 adjectives and adverbs: agreement, position, adverbs, and conversions (lent → lentement)
 - **Prepositions** – à, de, en and 31 more, compound prepositions, and verbs and adjectives followed by à or de, with a full guide
+- **Conjunctions** – 47 conjunctions and their preposition twins, the mood each one takes (indicative; conditional and subjunctive optional), Form Matching and Join the Sentences, with a full guide
 
 Backups (Settings → Save Backup) are one .zip with a JSON file per module; Restore takes the .zip or a single module's file.
 
@@ -29,6 +30,7 @@ Backups (Settings → Save Backup) are one .zip with a JSON file per module; Res
 - `adjadv-data.js`, `adjadv-defs.js` – the 5,000 adjectives and adverbs of the Adjectives & Adverbs module, with their forms, meanings and examples, from Lexique 3.83 and the English Wiktionary (CC BY-SA 4.0), built by `tools/extract_adjadv.py` with hand-picked nouns and verbs in `tools/aa_pairs.txt`; see `data/ADJADV-NOTICE.txt`
 - `adjadv.js` – builds the adjective and adverb questions (MIT)
 - `preps-data.js`, `preps.js`, `guide-preps.js` – the Prepositions module: sentence patterns, question builder and guide, all written for this app (MIT)
+- `conj-data.js`, `conj.js`, `guide-conj.js` – the Conjunctions module: words, sentence patterns, Join the Sentences items, question builder and guide, all written for this app (MIT)
 - `levels.js` – CEFR levels (A1–C2) of the verbs, nouns, adjectives and adverbs, from FLELex (CC BY-NC 4.0), built by `tools/extract_levels.py`; see `data/FLELEX-NOTICE.txt`
 - `tools/` – scripts and English glosses used to build `verbs-data.js`
 - `sw.js`, `manifest.webmanifest`, `icons/`, `fonts/` – offline support, Home Screen icon, fonts

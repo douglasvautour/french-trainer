@@ -519,6 +519,17 @@ h3 .lvl, .gd h3 .lvl { font-size: 11px; vertical-align: 3px; }
 .use-ex { display: block; color: var(--ink); font-size: 15px; margin-top: 3px; font-family: var(--serif); }
 .use-en { display: block; color: var(--muted); font-size: 13px; }
 .pr-page .nf-table small { color: var(--muted); font-family: var(--sans); font-size: 12.5px; margin-left: 6px; display: inline; }
+
+/* Conjunctions */
+.q-text.join-src { font-size: clamp(19px, 5.4vw, 23px); color: var(--ink-2); font-weight: 600; padding-left: 12px; border-left: 3px solid var(--line); margin-bottom: 12px; }
+.q-text.join-src .js-line { display: block; line-height: 1.35; }
+.q-scaffold.join-line { font-size: clamp(20px, 5.6vw, 25px); line-height: 1.9; }
+.q-scaffold.join-line .nslot.ws { min-width: 2.4em; }
+.mood-badge { display: inline-block; margin: 2px 0 6px; padding: 6px 10px; border-radius: 8px; background: #efe6f3; color: #4b2a5c; font-size: 14px; }
+.mood-badge.mood-I { background: #e7eef4; color: #1d3f5c; }
+.mood-badge.mood-C { background: #e9f1e3; color: #2f4f1a; }
+.mood-badge.mood--, .mood-badge.mood-p { background: var(--soft, #f1efea); color: var(--ink-2); }
+.ref-tag { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; vertical-align: 4px; }
 </style>
 </head>
 <body>
@@ -536,6 +547,9 @@ h3 .lvl, .gd h3 .lvl { font-size: 11px; vertical-align: 3px; }
 <script src="preps-data.js"></script>
 <script src="preps.js"></script>
 <script src="guide-preps.js"></script>
+<script src="conj-data.js"></script>
+<script src="conj.js"></script>
+<script src="guide-conj.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

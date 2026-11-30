@@ -56,7 +56,7 @@ window.GUIDE.preps = [
           ['Belonging', 'C’est à moi (it’s mine), ce livre est à Paul, un ami à moi'],
           ['What it’s for', 'une tasse à café (a coffee cup), une brosse à dents, une machine à laver, un sac à dos'],
           ['Flavour or main feature', 'un gâteau au chocolat, une glace à la vanille, la fille aux cheveux longs'],
-          ['à or de?', 'une tasse à café is made for coffee; une tasse de café is full of coffee'],
+          ['à and de', 'une tasse à café is made for coffee; une tasse de café is full of coffee'],
         ],
         ex: [['Ce sac est à toi ?', 'Is this bag yours?'], ['Je voudrais une crêpe au sucre.', 'I’d like a crêpe with sugar.'], ['Où est ma brosse à dents ?', 'Where’s my toothbrush?']],
       },
@@ -139,7 +139,7 @@ window.GUIDE.preps = [
     intro: 'En is used with no article after it. It’s for feminine countries, months, years and seasons, vehicles you sit in, languages and materials. (The pronoun en, as in J’en veux, is a different word.)',
     items: [
       {
-        id: 'en-country', title: 'Countries and continents: en, au or aux?', list: 'en France · au Canada · aux États-Unis · à Paris',
+        id: 'en-country', title: 'Countries and continents: en, au and aux', list: 'en France · au Canada · aux États-Unis · à Paris',
         use: 'For countries, the gender decides. Most countries ending in -e are feminine. For “in” or “to”: en + feminine, au + masculine, aux + plural. Cities take à.',
         rules: [
           ['Feminine country', 'en: en France, en Italie, en Chine, en Belgique'],
@@ -183,7 +183,7 @@ window.GUIDE.preps = [
         ex: [['Ce livre est écrit en espagnol.', 'This book is written in Spanish.'], ['J’ai acheté une veste en cuir.', 'I bought a leather jacket.']],
       },
       {
-        id: 'en-dur', title: 'How long it takes: en or dans?', list: 'en deux heures · dans deux heures',
+        id: 'en-dur', title: 'How long it takes: en and dans', list: 'en deux heures · dans deux heures',
         use: 'En gives the time needed to do something. Dans gives the time from now until something happens.',
         rules: [
           ['en + time', 'how long it takes: J’ai lu le livre en deux jours (it took me two days)'],
@@ -214,7 +214,7 @@ window.GUIDE.preps = [
         use: 'Dans means inside something with limits: a box, a room, a building, a book. With time, it means “in … from now”.',
         rules: [
           ['Inside', 'dans la boîte, dans la cuisine, dans le jardin, dans le train'],
-          ['dans or à?', 'à for the place in general, dans to stress inside it: à l’école / dans l’école'],
+          ['dans and à', 'à for the place in general, dans to stress inside it: à l’école / dans l’école'],
           ['Time from now', 'dans dix minutes, dans une semaine'],
         ],
         ex: [['Les clés sont dans mon sac.', 'The keys are in my bag.'], ['Il y a un chat dans le jardin.', 'There’s a cat in the garden.']],
@@ -292,7 +292,7 @@ window.GUIDE.preps = [
         rules: [
           ['During', 'pendant le film, pendant les vacances'],
           ['For (a finished time)', 'J’ai dormi pendant dix heures'],
-          ['pendant or depuis?', 'pendant for a time that ended; depuis for one still going on'],
+          ['pendant and depuis', 'pendant for a time that ended; depuis for one still going on'],
         ],
         ex: [['Ne parle pas pendant le concert.', 'Don’t talk during the concert.'], ['Il a vécu à Rome pendant trois ans.', 'He lived in Rome for three years.']],
       },
@@ -502,7 +502,7 @@ window.GUIDE.preps = [
         ex: [['Tu es prêt à partir ?', 'Are you ready to leave?'], ['Elle est la seule à comprendre.', 'She’s the only one who understands.']],
       },
       {
-        id: 'adj-facile', title: 'facile à or facile de?', list: 'C’est facile à faire · Il est facile de faire ça',
+        id: 'adj-facile', title: 'facile à and facile de', list: 'C’est facile à faire · Il est facile de faire ça',
         use: 'With adjectives like facile, difficile, agréable, impossible, bon, the choice depends on the sentence. If the subject is the thing being done to, and nothing comes after the verb, use à. If the subject is an empty il or c’est and the object comes after the verb, use de.',
         rules: [
           ['Thing as subject: à', 'Ce livre est facile à lire. Cette question est difficile à comprendre.'],
