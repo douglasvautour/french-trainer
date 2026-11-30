@@ -1,4 +1,4 @@
-/* Apprenez le français ! — Prepositions module: the prepositions and the sentence patterns behind every question.
+/* Apprenons le français ! — Prepositions module: the prepositions and the sentence patterns behind every question.
    Written for this app (MIT licence). One line per pattern:
      use | English hint | French | English | wrong answers (optional, separated by commas)
    [x] is the blank. [à+], [de+], [au bord de+]… join with the article after them (à + le = au). [IN] and [FROM]

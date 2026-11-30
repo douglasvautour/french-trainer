@@ -1,7 +1,7 @@
 {
-  "name": "Apprenez le français !",
+  "name": "Apprenons le français !",
   "short_name": "Français",
-  "description": "French verb trainer",
+  "description": "French grammar trainer",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

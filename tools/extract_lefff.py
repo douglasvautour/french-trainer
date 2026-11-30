@@ -65,7 +65,7 @@ today = datetime.date.today().isoformat()
 with open(OUT, 'w', encoding='utf-8') as o:
     o.write('# Derived from the Lefff 3.4 (Lexique des Formes Fléchies du Français) by Benoît Sagot, Inria.\n')
     o.write('# Distributed under the LGPL-LR licence: see LICENSE-LGPLLR.txt in this folder.\n')
-    o.write(f'# Modified {today}: extracted the verbs used by "Apprenez le français !" (simple tenses, imperative and\n')
+    o.write(f'# Modified {today}: extracted the verbs used by "Apprenons le français !" (simple tenses, imperative and\n')
     o.write('# masculine singular past participle), regrouped by tense and person, alternative spellings\n')
     o.write('# joined with "/" with the traditional spelling first. Corrected: inclure/occlure past participle\n')
     o.write('# (inclus, occlus), "il tait" (taire), and the present of enamourer/énamourer (enamoure).\n')

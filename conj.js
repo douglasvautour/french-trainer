@@ -1,4 +1,4 @@
-/* Apprenez le français ! — conjunctions (MIT licence)
+/* Apprenons le français ! — conjunctions (MIT licence)
    Turns the patterns in conj-data.js into questions: the conjunction (with qu', s' and d' where needed) or the verb
    after it (Form Matching), wrong answers, tiles, and the pieces of Join the Sentences. */
 (function (root) {

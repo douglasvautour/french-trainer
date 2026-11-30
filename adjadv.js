@@ -1,4 +1,4 @@
-/* Apprenez le français ! — adjectives and adverbs (MIT licence; the data in adjadv-data.js is CC BY-SA 4.0)
+/* Apprenons le français ! — adjectives and adverbs (MIT licence; the data in adjadv-data.js is CC BY-SA 4.0)
    Builds the questions of the Adjectives & Adverbs module: noun phrases (une robe verte), sentences with être (La robe est
    verte. Elle est verte.), avoir or aimer (J'ai une robe verte. J'aime ces robes vertes.), adverbs after a verb (Il parle
    lentement.), conversions (lent → lentement; Elle est prudente. → Elle agit prudemment.), with English, tiles and choices. */

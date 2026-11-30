@@ -28,7 +28,7 @@ for tag, f in [('v', vf), ('n', nf)] + ([('a', af), ('d', df)] if af else []):
         l = lev.get((tag, w)) or (lev.get((tag, w[:-1])) if tag == 'n' and w.endswith('s') else None)  # "vacances" → "vacance"
         if l: res[tag][l].append(w)
         else: miss[tag] += 1
-js = ('/* Apprenez le français ! — CEFR levels of the verbs, nouns, adjectives and adverbs, from FLELex (François, Gala, Watrin & Fairon 2014,\n'
+js = ('/* Apprenons le français ! — CEFR levels of the verbs, nouns, adjectives and adverbs, from FLELex (François, Gala, Watrin & Fairon 2014,\n'
       '   https://cental.uclouvain.be/flelex/), licensed CC BY-NC 4.0. See data/FLELEX-NOTICE.txt.\n'
       '   A word\'s level is the first level where FLELex finds it at least once per million words. */\n'
       'window.LEVELS = ' + json.dumps({t: {l: ' '.join(ws) for l, ws in d.items()} for t, d in res.items()}, ensure_ascii=False) + ';\n')

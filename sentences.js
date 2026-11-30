@@ -1,4 +1,4 @@
-/* Apprenez le français ! — sentences with object, reflexive, y and en pronouns */
+/* Apprenons le français ! — sentences with object, reflexive, y and en pronouns */
 (function (root) {
   'use strict';
   const V = root.Verbs;

@@ -1,4 +1,4 @@
-/* Apprenez le français ! — grammar guide for the Prepositions module (edit freely; MIT licence)
+/* Apprenons le français ! — grammar guide for the Prepositions module (edit freely; MIT licence)
    Each group is a Study Content group in the module; each item is one use, with rules and examples. */
 window.GUIDE = window.GUIDE || {};
 window.GUIDE.preps = [

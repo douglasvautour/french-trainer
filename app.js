@@ -1,6 +1,6 @@
-/* Apprenez le français ! — app */
+/* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '26';
+  const APP_VERSION = '27';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -561,7 +561,7 @@
         <header class="home-head">
           <button class="icon home-gear" data-act="appsettings" aria-label="App settings">${ICON.gear}</button>
           <p class="eyebrow">Let’s Learn French!</p>
-          <h1>Apprenez le français&nbsp;!</h1>
+          <h1>Apprenons le français&nbsp;!</h1>
           <div class="rule"></div>
         </header>
         ${backupReminder()}
@@ -2149,15 +2149,15 @@
       const dt = m === mod ? data : dataFor(load(KEYS[m].d, {}));
       return { name: MOD_FILE[m], text: JSON.stringify({ app: 'apprenez-le-francais', version: 2, module: m, moduleName: MOD_NAME[m], exportedAt: now.toISOString(), settings: st, data: dt }) };
     });
-    files.push({ name: 'README.txt', text: 'Apprenez le français ! backup, ' + now.toISOString().slice(0, 10) + '.\nOne file per module. Restore the whole .zip, or one module’s .json file, from Settings → Restore Backup.\n' });
+    files.push({ name: 'README.txt', text: 'Apprenons le français ! backup, ' + now.toISOString().slice(0, 10) + '.\nOne file per module. Restore the whole .zip, or one module’s .json file, from Settings → Restore Backup.\n' });
     const blob = makeZip(files);
-    const name = `apprenez-backup-${now.toISOString().slice(0, 10)}.zip`;
+    const name = `apprenons-backup-${now.toISOString().slice(0, 10)}.zip`;
     const markSaved = () => { try { localStorage.setItem('apprenez.lastBackup', String(Date.now())); } catch (e) { /* ignore */ } render(); };
     let file = null;
     try { file = new File([blob], name, { type: 'application/zip' }); } catch (e) { /* old browser */ }
     // iPhone: the share sheet offers "Save to Files"
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Apprenez le français ! backup' }); markSaved(); toast('Backup saved.'); return; }
+      try { await navigator.share({ files: [file], title: 'Apprenons le français ! backup' }); markSaved(); toast('Backup saved.'); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     try {
@@ -2179,7 +2179,7 @@
     } catch (e) { payloads = []; }
     payloads = payloads.filter(b => b && b.app === 'apprenez-le-francais' && b.data && typeof b.data.forms === 'object')
       .map(b => Object.assign(b, { module: KEYS[b.module] ? b.module : 'vp' })); // backups from before the Verbs module are Verbs & Pronouns
-    if (!payloads.length) { toast('That file isn’t an Apprenez backup.'); return; }
+    if (!payloads.length) { toast('That file isn’t an Apprenons backup.'); return; }
     const when = payloads[0].exportedAt ? fmtDate(Date.parse(payloads[0].exportedAt)) : 'an unknown date';
     const list = payloads.map(b => { const n = Object.keys(b.data.forms).length; return `${MOD_NAME[b.module]} (${fmtNum(n)} ${n === 1 ? 'form' : 'forms'} studied)`; }).join(', ');
     modal({
@@ -3225,7 +3225,7 @@
   }
   const missing = missingFiles();
   if (missing.length) {
-    document.getElementById('app').innerHTML = `<main class="screen home"><header class="home-head"><h1>Apprenez le français&nbsp;!</h1><div class="rule"></div></header>
+    document.getElementById('app').innerHTML = `<main class="screen home"><header class="home-head"><h1>Apprenons le français&nbsp;!</h1><div class="rule"></div></header>
       <p><strong>Some app files are missing or out of date:</strong></p><ul>${missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
       <p class="muted">Upload all the files from the latest zip to your site, then open the app again while online.</p></main>`;
     return;

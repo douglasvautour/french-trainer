@@ -1,4 +1,4 @@
-/* Apprenez le français ! — grammar guide for the Conjunctions module (edit freely; MIT licence)
+/* Apprenons le français ! — grammar guide for the Conjunctions module (edit freely; MIT licence)
    Groups 1–8 are Study Content groups; "moods" and "small" are guide-only reference sections. */
 window.GUIDE = window.GUIDE || {};
 window.GUIDE.conj = [

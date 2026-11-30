@@ -317,7 +317,7 @@ for it in out_items:
     else:
         flags = ''.join(c for c, on in [('M', it['manner']), ('U', it['uq']), ('E', it['eok']), ('J', it['ne']), ('L', it['plural'])] if on)
         lines.append('\t'.join(['d', it['id'], it['w'], flags, it['en'], ' '.join(it['withs']), it.get('adj') or '']))
-head = ('/* Apprenez le français ! — adjectives and adverbs, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).\n'
+head = ('/* Apprenons le français ! — adjectives and adverbs, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).\n'
         '   Forms, meanings and adverb origins: English Wiktionary via Wiktextract/kaikki.org (CC BY-SA 4.0). Nouns and verbs that go\n'
         '   with each word: hand-picked (tools/aa_pairs.txt) or found in Wiktionary examples. This file is CC BY-SA 4.0: see\n'
         '   data/ADJADV-NOTICE.txt.\n'
@@ -329,7 +329,7 @@ head = ('/* Apprenez le français ! — adjectives and adverbs, most frequent fi
         '   English, verbs it goes with, its adjective. */\n')
 open(app + '/adjadv-data.js', 'w', encoding='utf-8').write(head + 'window.AA_DATA = ' + json.dumps({'L': '\n'.join(lines)}, ensure_ascii=False) + ';\n')
 open(app + '/adjadv-defs.js', 'w', encoding='utf-8').write(
-    '/* Apprenez le français ! — adjective and adverb meanings and examples from the English Wiktionary (https://en.wiktionary.org),\n'
+    '/* Apprenons le français ! — adjective and adverb meanings and examples from the English Wiktionary (https://en.wiktionary.org),\n'
     '   by Wiktionary contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), via Wiktextract (kaikki.org);\n'
     '   reformatted. This file is CC BY-SA 4.0: see data/ADJADV-NOTICE.txt. Format: id: [[meaning, [labels], [[French, English], …]], …] */\n'
     'window.AADEFS = ' + json.dumps({it['id']: it['senses'] for it in out_items}, ensure_ascii=False, separators=(',', ':')) + ';\n')

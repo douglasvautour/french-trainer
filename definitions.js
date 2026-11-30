@@ -1,4 +1,4 @@
-/* Apprenez le français ! — verb meanings and examples from the English Wiktionary
+/* Apprenons le français ! — verb meanings and examples from the English Wiktionary
    (https://en.wiktionary.org), by Wiktionary contributors, licensed under CC BY-SA 4.0
    (https://creativecommons.org/licenses/by-sa/4.0/). Extracted with Wiktextract (https://kaikki.org)
    and reformatted for this app: only the infinitive’s verb senses are kept, with up to three examples each.

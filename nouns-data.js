@@ -1,4 +1,4 @@
-/* Apprenez le français ! — nouns, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).
+/* Apprenons le français ! — nouns, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).
    Gender, plurals, feminine forms: English Wiktionary via Wiktextract/kaikki.org (CC BY-SA 4.0), with hand corrections
    (tools/noun_fixes.txt). This file is CC BY-SA 4.0: see data/NOUNS-NOTICE.txt.
    Line: id, word, gender (m, f, m-p, f-p), plurals, feminine, feminine plural, flags, English, English plural.

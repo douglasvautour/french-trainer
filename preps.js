@@ -1,4 +1,4 @@
-/* Apprenez le français ! — prepositions (MIT licence)
+/* Apprenons le français ! — prepositions (MIT licence)
    Turns the sentence patterns in preps-data.js into questions: picks the choices, joins à and de with the article
    (au, du, au bord du), chooses en / au / aux / à for countries and cities, and makes wrong answers and tiles. */
 (function (root) {

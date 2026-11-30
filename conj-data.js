@@ -1,4 +1,4 @@
-/* Apprenez le français ! — Conjunctions module: the words, the sentence patterns and the Join the Sentences items.
+/* Apprenons le français ! — Conjunctions module: the words, the sentence patterns and the Join the Sentences items.
    Written for this app (MIT licence).
 
    W (words), one per line:

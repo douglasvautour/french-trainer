@@ -1,4 +1,4 @@
-/* Apprenez le français ! — grammar guide content (edit freely) */
+/* Apprenons le français ! — grammar guide content (edit freely) */
 window.GUIDE = {
   verbs: [
     {

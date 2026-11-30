@@ -82,7 +82,7 @@ for vid, inf, refl in ids:
         stats['with_example'] += sum(1 for x in ss if x[2])
     else:
         stats['none'] += 1
-js = ('/* Apprenez le français ! — verb meanings and examples from the English Wiktionary\n'
+js = ('/* Apprenons le français ! — verb meanings and examples from the English Wiktionary\n'
       '   (https://en.wiktionary.org), by Wiktionary contributors, licensed under CC BY-SA 4.0\n'
       '   (https://creativecommons.org/licenses/by-sa/4.0/). Extracted with Wiktextract (https://kaikki.org)\n'
       '   and reformatted for this app: only the infinitive’s verb senses are kept, with up to three examples each.\n'

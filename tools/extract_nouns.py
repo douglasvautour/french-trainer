@@ -178,7 +178,7 @@ if len(sys.argv) > 5:
     for it in out:
         flags = ''.join(c for c, on in [('P', it['person']), ('M', it['mass']), ('N', it['nopl']), ('H', it['h']), ('U', it['uq'])] if on)
         lines.append('\t'.join([it['id'], it['w'], it['g'], ';'.join(it['pl']), it['fem'] or '', it['fempl'] or '', flags, it['en'], it['enpl']]))
-    head = ('/* Apprenez le français ! — nouns, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).\n'
+    head = ('/* Apprenons le français ! — nouns, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).\n'
             '   Gender, plurals, feminine forms: English Wiktionary via Wiktextract/kaikki.org (CC BY-SA 4.0), with hand corrections\n'
             '   (tools/noun_fixes.txt). This file is CC BY-SA 4.0: see data/NOUNS-NOTICE.txt.\n'
             '   Line: id, word, gender (m, f, m-p, f-p), plurals, feminine, feminine plural, flags, English, English plural.\n'
@@ -186,7 +186,7 @@ if len(sys.argv) > 5:
     open(app + '/nouns-data.js', 'w', encoding='utf-8').write(head + 'window.NOUN_DATA = ' + json.dumps({'N': '\n'.join(lines)}, ensure_ascii=False) + ';\n')
     defs = {it['id']: it['senses'] for it in out}
     open(app + '/noun-defs.js', 'w', encoding='utf-8').write(
-        '/* Apprenez le français ! — noun meanings and examples from the English Wiktionary (https://en.wiktionary.org), by Wiktionary\n'
+        '/* Apprenons le français ! — noun meanings and examples from the English Wiktionary (https://en.wiktionary.org), by Wiktionary\n'
         '   contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), via Wiktextract (kaikki.org); reformatted.\n'
         '   This file is CC BY-SA 4.0: see data/NOUNS-NOTICE.txt. Format: id: [[meaning, [labels], [[French, English], …]], …] */\n'
         'window.NDEFS = ' + json.dumps(defs, ensure_ascii=False, separators=(',', ':')) + ';\n')

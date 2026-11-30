@@ -1,4 +1,4 @@
-/* Apprenez le français ! — nouns and determiners (MIT licence; the data in nouns-data.js is CC BY-SA 4.0) */
+/* Apprenons le français ! — nouns and determiners (MIT licence; the data in nouns-data.js is CC BY-SA 4.0) */
 (function (root) {
   'use strict';
   const V = root.Verbs || (typeof require !== 'undefined' ? require('./verbs.js') : null);

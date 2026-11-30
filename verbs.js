@@ -1,4 +1,4 @@
-/* Apprenez le français ! — verb data and conjugation engine */
+/* Apprenons le français ! — verb data and conjugation engine */
 (function (root) {
   'use strict';
 

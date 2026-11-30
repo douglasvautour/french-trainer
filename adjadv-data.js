@@ -1,4 +1,4 @@
-/* Apprenez le français ! — adjectives and adverbs, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).
+/* Apprenons le français ! — adjectives and adverbs, most frequent first. Frequency: Lexique 3.83 (lexique.org, CC BY-SA 4.0).
    Forms, meanings and adverb origins: English Wiktionary via Wiktextract/kaikki.org (CC BY-SA 4.0). Nouns and verbs that go
    with each word: hand-picked (tools/aa_pairs.txt) or found in Wiktionary examples. This file is CC BY-SA 4.0: see
    data/ADJADV-NOTICE.txt.
