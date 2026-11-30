@@ -535,6 +535,12 @@ h3 .lvl, .gd h3 .lvl { font-size: 11px; vertical-align: 3px; }
 .to-form { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
 .use-t.reg-t { text-decoration: none; }
 mark.ask { background: #f6e7b8; color: inherit; border-radius: 3px; padding: 0 .12em; }
+/* Comparisons: the facts to compare */
+.facts { display: flex; gap: 8px; margin: 2px 0 8px; font-size: 16px; }
+.fact { display: flex; flex-direction: column; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; flex: 1 1 0; min-width: 0; font-weight: 400; }
+.fact-n { font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1.15; overflow-wrap: anywhere; color: var(--ink); }
+.fact-v { font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+.q-text.has-facts { border-left: 0; padding-left: 0; }
 </style>
 </head>
 <body>
@@ -558,6 +564,13 @@ mark.ask { background: #f6e7b8; color: inherit; border-radius: 3px; padding: 0 .
 <script src="ques-data.js"></script>
 <script src="ques.js"></script>
 <script src="guide-ques.js"></script>
+<script src="drills.js"></script>
+<script src="neg-data.js"></script>
+<script src="rel-data.js"></script>
+<script src="comp-data.js"></script>
+<script src="guide-neg.js"></script>
+<script src="guide-rel.js"></script>
+<script src="guide-comp.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

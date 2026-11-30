@@ -146,7 +146,7 @@
 
   /* ---------- Nouns and verbs to shade ---------- */
   let VI = null, NI = null;
-  const NOUN_SKIP = new Set(['est', 'pas', 'fait', 'son', 'été', 'point', 'mal', 'part', 'tour', 'bout', 'fond', 'milieu', 'côté', 'face', 'cause', 'bord', 'fois', 'heure', 'heures', 'sorte', 'genre', 'peu', 'ton', 'monde', 'or', 'est-ce', 'cours', 'avis']);
+  const NOUN_SKIP = new Set(['marie', 'paul', 'julie', 'marc', 'léa', 'tom', 'léo', 'est', 'pas', 'fait', 'son', 'été', 'point', 'mal', 'part', 'tour', 'bout', 'fond', 'milieu', 'côté', 'face', 'cause', 'bord', 'fois', 'heure', 'heures', 'sorte', 'genre', 'peu', 'ton', 'monde', 'or', 'est-ce', 'cours', 'avis']);
   const VERB_SKIP = new Set(['est-ce', 'as', 'or', 'son', 'sens', 'fils', 'pas', 'été', 'livre', 'porte', 'garde', 'marche', 'place', 'tour', 'pièce', 'voile']);
   function index() {
     if (VI) return;

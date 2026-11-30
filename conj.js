@@ -18,7 +18,7 @@
     { id: 'contrast', label: 'Contrast', sub: 'pourtant, alors que, bien que, même si', level: 'B1', color: '#225D87', topic: 'opposition' },
     { id: 'cond', label: 'Condition', sub: 'si, à condition que, à moins que, au cas où', level: 'B1', color: '#4C8722', topic: 'condition' },
     { id: 'purpose', label: 'Purpose', sub: 'pour que, afin que, de peur que', level: 'B1', color: '#1F6B5C', topic: 'but' },
-    { id: 'que', label: 'que and comparisons', sub: 'je pense que…, plus … que, comme', level: 'A2', color: '#7A4A12', topic: 'que et comparaison' },
+    { id: 'que', label: 'Saying, Thinking and Comparing', sub: 'je pense que…, plus … que, comme', level: 'A2', color: '#7A4A12', topic: 'dire, penser, comparer' },
     { id: 'pairs', label: 'Preposition and Conjunction Pairs', sub: 'avant de / avant que, malgré / bien que…', level: 'B1', color: '#6A3A82', topic: 'préposition et conjonction' },
   ];
   const GROUP = Object.fromEntries(GROUPS.map(g => [g.id, g]));

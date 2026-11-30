@@ -221,7 +221,7 @@ window.GUIDE.conj = [
   },
   /* ---------------------------------------------------------------- que and comparisons */
   {
-    id: 'que', title: 'que and comparisons', level: 'A2', color: '#7A4A12',
+    id: 'que', title: 'Saying, Thinking and Comparing', level: 'A2', color: '#7A4A12',
     intro: 'Que joins a verb to a whole sentence (“that”), and it builds comparisons. It becomes qu’ before a vowel, and unlike English “that”, it can never be left out.',
     items: [
       {

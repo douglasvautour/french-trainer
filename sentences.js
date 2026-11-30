@@ -104,6 +104,7 @@
     if (d.p === 'nous') return d.g === 'f' ? ['es', 's'] : ['s', 'es'];
     return d.g === 'f' ? ['es', 's', 'e', ''] : ['s', 'es', '', 'e']; // vous
   }
+  const SG_AGREE = { je: { m: [''], f: ['e'] }, tu: { m: [''], f: ['e'] }, nous: { m: ['s'], f: ['es'] }, vous: { m: ['s', ''], f: ['es', 'e'] } };
   const SUBJ_AGREE = { je: ['', 'e'], tu: ['', 'e'], il: [''], elle: ['e'], on: ['', 'e', 's', 'es'], nous: ['s', 'es'], vous: ['s', 'es', '', 'e'], ils: ['s'], elles: ['es'] };
 
   /* The verb part, with past-participle agreement: [canonical, ...accepted] */
@@ -117,10 +118,16 @@
     let agree;
     if (useAvoir || (spec.refl && v.seIndirect)) agree = spec.do ? doAgreement(spec.do) : [''];
     else if (spec.refl && spec.do) agree = doAgreement(spec.do);
-    else agree = SUBJ_AGREE[pronoun];
+    else {
+      agree = SUBJ_AGREE[pronoun];
+      // when the question gives the subject's gender (I (f.)), only that agreement is right
+      if (spec.sg && SG_AGREE[pronoun]) agree = SG_AGREE[pronoun][spec.sg];
+    }
+    // what the agreement depends on: the subject, a direct object before the verb, or nothing
+    const agreeKind = useAvoir || (spec.refl && v.seIndirect) ? (spec.do ? 'do' : null) : spec.refl && spec.do ? 'do' : 'subj';
     const agreePP = e => (!e ? pp : pp.endsWith('û') ? pp.slice(0, -1) + 'u' + e : pp.endsWith('s') && e === 's' ? pp : pp + e); // dû -> due
     const forms = [...new Set(agree.map(e => aux + ' ' + agreePP(e)))];
-    return { forms, plain: aux + ' ' + pp, aux, pp };
+    return { forms, plain: aux + ' ' + pp, aux, pp, agreeKind };
   }
 
   /* English prompt */
@@ -248,8 +255,11 @@
     if (tense === 'imperatif') return buildImperative(v, pronoun, pat, mode, specIn);
     if (pat.type.includes('y') && v.inf === 'aller' && (tense === 'futur' || tense === 'cond')) return null; // j'irai, not j'y irai
     const spec = specIn || makeSpec(pat, pronoun); // specIn: replaying a missed question
+    // compound tenses with je, tu, nous, vous: give the subject's gender, so agreement can be asked
+    if (!specIn && AUX_TENSE[tense] && SG_AGREE[pronoun]) spec.sg = Math.random() < 0.5 ? 'm' : 'f';
     const vf = verbForms(v, tense, pronoun, spec);
     if (!vf) return null;
+    if (vf.agreeKind !== 'subj') delete spec.sg; // the gender changes nothing here
     const clitics = cliticsOf(spec, pronoun);
     if (mode === 'pron' && !clitics.length) return null; // nothing to fill in
     const prefix = prefixFor(pronoun, clitics, vf.forms[0], v);
@@ -265,7 +275,9 @@
     } else {
       ans = { blank: full, acceptBlank: fulls, acceptFull: fulls, full };
     }
-    return { ans, before, after, english: english(v, tense, pronoun, spec, pat), cues: cuesOf(pat, spec), spec, pattern: pat, clitics, vf, mode };
+    let en = english(v, tense, pronoun, spec, pat);
+    if (spec.sg) en = en.replace(/^(\S+)/, `$1 (${spec.sg}.)`); // I (f.) left.
+    return { ans, before, after, english: en, cues: cuesOf(pat, spec), spec, pattern: pat, clitics, vf, mode };
   }
 
 
