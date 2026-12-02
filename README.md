@@ -2,7 +2,7 @@
 
 An installable iPhone web app (PWA) for practising French grammar: verbs, pronouns, nouns, determiners, adjectives, adverbs, prepositions, conjunctions, questions, negation, relative pronouns and comparisons.
 
-Created by Douglas Vautour, who designed the app and directed its development. Claude (Anthropic’s AI assistant) contributed:
+Claude (Anthropic’s AI assistant) contributed:
 - the app code: screens, the ten modules’ question types, settings, lists, progress charts, backups and offline support
 - the conjugation engine, answer checking and the question builders
 - the scripts that extract verbs, nouns, adjectives, adverbs, meanings and CEFR levels from the Lefff, Lexique, Wiktionary and FLELex
@@ -62,7 +62,7 @@ Always open the app from the Home Screen icon.
 ## Updating
 **On iPhone:** there’s nothing to download or reinstall. When a new version is on the site, close the app completely (swipe it up and away in the app switcher) and open it again while online, then do that a second time: the first opening fetches the new version and the second one uses it. Your progress and settings are kept. The version number is at the bottom of Settings (the gear icon on the home screen).
 
-**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v29` to `apprenez-v30`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
+**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v30` to `apprenez-v31`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
 
 ## Updating the verb meanings
 Download the French verbs file from kaikki.org (dictionary → French → part of speech: Verb), then run

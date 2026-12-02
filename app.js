@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '29';
+  const APP_VERSION = '30';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -208,12 +208,14 @@
   });
   const DEFAULT_VB = () => ({
     num: 10,
-    types: { fill: true, dnd: true },
+    types: { fill: true, dnd: true, spot: true },
     tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'pc', 'imparfait', 'futur'].includes(t.id)])),
     sources: { common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const settingsFor = (m, raw) => (m === 'vb' ? merge(DEFAULT_VB(), raw) : m === 'nd' ? merge(DEFAULT_ND(), raw) : m === 'aa' ? merge(DEFAULT_AA(), raw) : m === 'pr' ? merge(DEFAULT_PR(), raw) : m === 'cj' ? merge(DEFAULT_CJ(), raw) : m === 'qs' ? merge(DEFAULT_QS(), raw) : isDrill(m) ? merge(DEFAULT_DR(m), raw) : migrateSettings(raw));
-  const dataFor = raw => Object.assign(EMPTY_DATA(), raw || {});
+  const LEARN_AT = 3; // correct answers in a row that move a form to Done
+  // forms already 3 in a row when the rule changed from 5 move to Done now
+  const dataFor = raw => { const d = Object.assign(EMPTY_DATA(), raw || {}); Object.values(d.forms || {}).forEach(f => { if (!f.learnedAt && f.streak >= LEARN_AT) f.learnedAt = f.last || Date.now(); }); return d; };
   let mod = 'vp';
   let settings = settingsFor('vp', load(KEY_S, null));
   let data = dataFor(load(KEY_D, {}));
@@ -263,7 +265,7 @@
     const now = Date.now();
     const f = data.forms[k] || (data.forms[k] = { streak: 0, correct: 0, wrong: 0, seen: 0, first: now, learnedAt: null });
     f.seen++; f.last = now; f.type = q.kind; f.answer = q.ans.full;
-    if (ok) { f.correct++; f.streak++; if (f.streak >= 5 && !f.learnedAt) f.learnedAt = now; }
+    if (ok) { f.correct++; f.streak++; if (f.streak >= LEARN_AT && !f.learnedAt) f.learnedAt = now; }
     else { f.wrong++; f.streak = 0; f.learnedAt = null; }
     data.events.push({ t: now, k, ok: ok ? 1 : 0, ty: q.kind, tn: q.tense });
     // Incorrect Answers: the exact phrase is kept until it's answered correctly
@@ -488,7 +490,7 @@
       return null;
     }
     if (mod === 'vb') {
-      if (!settings.types.fill && !settings.types.dnd) return 'Choose at least one question type in Settings.';
+      if (!settings.types.fill && !settings.types.dnd && !settings.types.spot) return 'Choose at least one question type in Settings.';
       if (!selTenses().length) return 'Choose at least one tense in Settings.';
       return null;
     }
@@ -1060,6 +1062,19 @@
   const reflPrefix = (q, sl, text) => (!sl.refl ? '' : /^[mts]e$/.test(sl.refl) && text && VOWEL_START.test(text) && !V.isHAspire(q.verb) ? sl.refl[0] + "'" : sl.refl);
 
   // Wrong answers for drag and drop: common misspellings of the forms, 3 or 4 so that everything fits on screen
+  // Spot the errors: every blank filled in, 1 to 3 of them wrong (another person or tense, the wrong group’s ending, a misspelling or a missing accent)
+  function spotErrors(v, tense, set) {
+    const wrongs = set.map(sl => {
+      const p = V.SLOT_PRONOUN[sl.i];
+      return V.distractors(v, tense, p).map(d => (tense === 'imperatif' && v.refl ? d + '-' + IMP_SELF[p] : d)).filter(x => x && V.check(x, sl, 'fr') !== 'correct');
+    });
+    const can = set.map((_, j) => j).filter(j => wrongs[j].length);
+    if (!can.length) return null;
+    const n = Math.min(can.length, 1 + Math.floor(Math.random() * Math.min(3, Math.max(1, Math.floor(set.length / 2)))));
+    const pre = set.map(sl => sl.canon);
+    V.shuffle(can).slice(0, n).forEach(j => { pre[j] = pick(wrongs[j]); });
+    return pre;
+  }
   function extrasFor(v, tense, set) {
     const right = new Set(set.flatMap(sl => sl.acceptBlank.map(V.norm)));
     const cands = [];
@@ -1086,8 +1101,9 @@
     if (!v) return null;
     const set = tenseSet(v, c.tense);
     if (!set) return null;
-    const kinds = [settings.types.fill && 'fill', settings.types.dnd && 'dnd'].filter(Boolean);
+    const kinds = [settings.types.fill && 'fill', settings.types.dnd && 'dnd', settings.types.spot && 'spot'].filter(Boolean);
     const q = { verb: v, study: v, tense: c.tense, kind: pick(kinds), slots: set, ans: { full: v.id } };
+    if (q.kind === 'spot') { q.pre = spotErrors(v, c.tense, set); if (!q.pre) q.kind = settings.types.fill ? 'fill' : 'dnd'; }
     if (q.kind === 'dnd') {
       const extras = extrasFor(v, c.tense, set);
       q.chips = V.shuffle(set.map(sl => sl.canon).concat(extras)).map(t => ({ t }));
@@ -1124,11 +1140,11 @@
     }
     return out;
   }
-  // one result per form (In Review, Learned), one event per question (Progress), the whole tense in Incorrect Answers
+  // one result per form (Seen, Done), one event per question (Progress), the whole tense in Incorrect Answers
   function recordForm(k, ok, kind, answer, now) {
     const f = data.forms[k] || (data.forms[k] = { streak: 0, correct: 0, wrong: 0, seen: 0, first: now, learnedAt: null });
     f.seen++; f.last = now; f.type = kind; f.answer = answer;
-    if (ok) { f.correct++; f.streak++; if (f.streak >= 5 && !f.learnedAt) f.learnedAt = now; }
+    if (ok) { f.correct++; f.streak++; if (f.streak >= LEARN_AT && !f.learnedAt) f.learnedAt = now; }
     else { f.wrong++; f.streak = 0; f.learnedAt = null; }
   }
   function recordV(q, oks) {
@@ -1160,7 +1176,7 @@
       toast(`${q.verb.id} (${tl}) ${i >= 0 ? 'removed from' : 'added to'} Custom`);
     };
     const S6 = q.slots;
-    const w = quiz.w || (quiz.w = { vals: S6.map(() => ''), status: S6.map(() => ''), active: 0, place: S6.map(() => null), msg: null });
+    const w = quiz.w || (quiz.w = { vals: q.pre ? q.pre.slice() : S6.map(() => ''), status: S6.map(() => ''), active: 0, place: S6.map(() => null), msg: null });
     const answered = quiz.state === 'answered';
     // grid, singular on the left, plural on the right
     const byI = Object.fromEntries(S6.map((sl, j) => [sl.i, j]));
@@ -1168,7 +1184,7 @@
     const order = S6.map((_, j) => j); // typing order: je, tu, il, nous, vous, ils
     const cellText = j => (q.kind === 'dnd' ? (w.place[j] !== null ? q.chips[w.place[j]].t : '') : w.vals[j]);
     qa.innerHTML = `
-      <div class="q-meta">Question ${quiz.i + 1} of ${quiz.qs.length}<span class="dot">·</span>${q.kind === 'dnd' ? 'Drag and drop' : 'Fill in the blank'}</div>
+      <div class="q-meta">Question ${quiz.i + 1} of ${quiz.qs.length}<span class="dot">·</span>${typeName(q.kind)}</div>
       <p class="q-tense" lang="fr" style="color:${TENSE_COLOR[q.tense]}">${esc(tl)}</p>
       <div class="q-rule"></div>
       <p class="vq-inf" lang="fr">${sayIt(esc(q.verb.id), q.verb.id)}${spkBtn(q.verb.id)}</p>
@@ -1183,7 +1199,7 @@
       const c = cell(j), b = $('.vbl', c), t = cellText(j);
       $('.pr', c).textContent = slotLabel(q, sl, t);
       if (sl.refl) $('.rf', c).textContent = reflPrefix(q, sl, t || (w.fixed && w.fixed[j]) || '');
-      b.className = 'vbl' + (w.status[j] ? ' ' + w.status[j] : '') + (q.kind === 'fill' && !answered && quiz.state === 'ask' && j === w.active && w.status[j] !== 'good' ? ' active' : '');
+      b.className = 'vbl' + (w.status[j] ? ' ' + w.status[j] : '') + (q.kind !== 'dnd' && !answered && quiz.state === 'ask' && j === w.active && w.status[j] !== 'good' ? ' active' : '');
       if (q.kind === 'dnd' && w.place[j] !== null && !w.status[j]) { b.classList.add('chipped'); b.innerHTML = `<span class="chip placed" data-c="${w.place[j]}">${esc(t)}</span>`; }
       else b.textContent = t;
     }) || fitCells();
@@ -1233,13 +1249,14 @@
     // after three tries: the right forms in green, the wrong ones corrected in red
     const reveal = good => S6.forEach((sl, j) => {
       if (good[j]) w.status[j] = 'good';
-      else { w.status[j] = 'fixed'; if (q.kind === 'fill') w.vals[j] = sl.canon; else w.place[j] = null; w.fixed = w.fixed || {}; w.fixed[j] = sl.canon; }
+      else { w.status[j] = 'fixed'; if (q.kind !== 'dnd') w.vals[j] = sl.canon; else w.place[j] = null; w.fixed = w.fixed || {}; w.fixed[j] = sl.canon; }
     });
     const check = j => V.check(cellText(j), S6[j], 'fr');
 
-    if (q.kind === 'fill') {
+    if (q.kind !== 'dnd') {
       aa.innerHTML = `
         <div class="a-inner vq-fill">
+          ${q.kind === 'spot' ? '<p class="dnd-hint spot-hint">Some forms are wrong. Tap one to fix it, then Submit.</p>' : ''}
           <p class="edit-tag">Editing <b lang="fr"></b></p>
           <div class="field ans-wrap">
             <input id="answer" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" lang="fr" enterkeyhint="next" placeholder="Type the form">
@@ -1865,7 +1882,7 @@
       b = A.build(x, 'fill', { agree, place });
       if (!b && place) b = agree ? A.build(x, 'fill', { agree }) : null;
       if (!b) return null;
-      if (c.f && b.f !== c.f && !b.place) { // In Review / Learned: the same form again
+      if (c.f && b.f !== c.f && !b.place) { // Seen / Done: the same form again
         for (let i = 0; i < 12 && b && b.f !== c.f; i++) b = A.build(x, 'fill', { agree: true });
         if (!b || b.f !== c.f) return null;
       }
@@ -2110,8 +2127,8 @@
     return `<label class="check"><input type="checkbox" data-id="${esc(id)}" ${checked ? 'checked' : ''}><span class="box">${ICON.check}</span>
       <span class="lbl"><span class="lbl-main">${label}</span>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
   }
-  const dots = n => `<span class="streak" aria-label="${n} of 5 in a row">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-  const typeName = t => (t === 'mc' ? 'Multiple choice' : t === 'dnd' ? 'Drag and drop' : t === 'join' ? 'Join the Sentences' : t === 'change' ? 'Change the Form' : t === 'ask' ? 'Ask the Question' : t === 'neg' ? 'Make it Negative' : t === 'cmp' ? 'Make the Comparison' : 'Fill in the blank');
+  const dots = n => `<span class="streak" aria-label="${n} of ${LEARN_AT} in a row">${[...Array(LEARN_AT).keys()].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const typeName = t => (t === 'mc' ? 'Multiple choice' : t === 'dnd' ? 'Drag and drop' : t === 'join' ? 'Join the Sentences' : t === 'change' ? 'Change the Form' : t === 'ask' ? 'Ask the Question' : t === 'neg' ? 'Make it Negative' : t === 'cmp' ? 'Make the Comparison' : t === 'spot' ? 'Spot the Errors' : 'Fill in the blank');
   const fmtDate = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   const fmtNum = n => n.toLocaleString('en-US');
 
@@ -2121,8 +2138,8 @@
     g2: { label: 'Second Group', sub: '-ir verbs like finir', action: 'Exclude' },
     g3: { label: 'Third Group', sub: 'irregular verbs', action: 'Exclude' },
     custom: { label: 'Custom', sub: 'verbs you starred', action: 'Remove' },
-    review: { label: 'In Review', sub: 'forms you’ve been quizzed on', action: 'Remove' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row', action: 'Remove' },
+    review: { label: 'Seen', sub: 'forms you’ve been quizzed on', action: 'Remove' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row', action: 'Remove' },
     incorrect: { label: 'Incorrect Answers', sub: 'phrases you missed, until you get them right', action: 'Remove' },
   };
   const VB_SUB = { custom: 'verbs and tenses you starred', review: 'forms you’ve been quizzed on', incorrect: 'verbs and tenses you missed, until you get them right' };
@@ -2131,32 +2148,32 @@
     g1: { label: 'Frequent Nouns', sub: 'ranks 501–2,000' },
     g2: { label: 'Less Common Nouns', sub: 'ranks 2,001–5,000' },
     custom: { label: 'Custom', sub: 'nouns you starred' },
-    review: { label: 'In Review', sub: 'forms you’ve been quizzed on' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    review: { label: 'Seen', sub: 'forms you’ve been quizzed on' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'phrases you missed, until you get them right' },
   };
   const PR_SOURCES = Object.assign(Object.fromEntries(P.GROUPS.map(g => [g.id, { label: g.label, sub: g.sub, level: g.level }])), {
     custom: { label: 'Custom', sub: 'prepositions you starred' },
-    review: { label: 'In Review', sub: 'uses you’ve been quizzed on' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    review: { label: 'Seen', sub: 'uses you’ve been quizzed on' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'sentences you missed, until you get them right' },
   });
   const CJ_SOURCES = Object.assign(Object.fromEntries(CJ.GROUPS.map(g => [g.id, { label: g.label, sub: g.sub, level: g.level }])), {
     custom: { label: 'Custom', sub: 'conjunctions you starred' },
-    review: { label: 'In Review', sub: 'conjunctions and verb forms you’ve been quizzed on' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    review: { label: 'Seen', sub: 'conjunctions and verb forms you’ve been quizzed on' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'sentences you missed, until you get them right' },
   });
   const QS_SOURCES = Object.assign(Object.fromEntries(QS.GROUPS.map(g => [g.id, { label: g.label, sub: g.sub, level: g.level }])), {
     custom: { label: 'Custom', sub: 'question words you starred' },
-    review: { label: 'In Review', sub: 'question words and forms you’ve been quizzed on' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    review: { label: 'Seen', sub: 'question words and forms you’ve been quizzed on' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'questions you missed, until you get them right' },
   });
   const drSources = m => Object.assign(Object.fromEntries(DRILL[m].GROUPS.map(g => [g.id, { label: g.label, sub: g.sub, level: g.level }])), {
     custom: { label: 'Custom', sub: `${DRILL[m].cfg.what}s you starred` },
-    review: { label: 'In Review', sub: 'what you’ve been quizzed on' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    review: { label: 'Seen', sub: 'what you’ve been quizzed on' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'sentences you missed, until you get them right' },
   });
   const AA_SOURCES = {
@@ -2164,8 +2181,8 @@
     g1: { label: 'Frequent Words', sub: 'words 501–2,000' },
     g2: { label: 'Less Common Words', sub: 'words 2,001–5,000' },
     custom: { label: 'Custom', sub: 'words you starred' },
-    review: { label: 'In Review', sub: 'forms you’ve been quizzed on' },
-    learned: { label: 'Learned', sub: 'answered correctly 5 times in a row' },
+    review: { label: 'Seen', sub: 'forms you’ve been quizzed on' },
+    learned: { label: 'Done', sub: 'answered correctly 3 times in a row' },
     incorrect: { label: 'Incorrect Answers', sub: 'questions you missed, until you get them right' },
   };
   const levelSources = what => Object.fromEntries(LV_LIST.map(l => ['lv' + l, { label: `${l} · ${LV_NAME[l]}`, sub: `${what} first met at ${l}`, level: l }]));
@@ -2207,7 +2224,7 @@
             <h3>Question Type</h3>
             <div class="checks" data-set="types">
               ${check('fill', 'Fill in the blank', s.types.fill)}
-              ${vb ? check('dnd', 'Drag and drop', s.types.dnd) : check('dnd', 'Drag and drop', s.types.dnd) + check('mc', 'Multiple choice', s.types.mc)}
+              ${vb ? check('dnd', 'Drag and drop', s.types.dnd) + check('spot', 'Spot the Errors', s.types.spot, 'every blank is filled in, but some forms are wrong: fix them') : check('dnd', 'Drag and drop', s.types.dnd) + check('mc', 'Multiple choice', s.types.mc)}
               ${aa ? check('conv', 'Conversion', s.types.conv, 'adjective ↔ adverb, on its own or in a sentence: <span lang="fr">lent → lentement</span>') : ''}
               ${dr ? check('whole', DC.whole.label, s.types.whole, { ng: 'turn a sentence into its negative: <span lang="fr">J’ai une voiture. → Je n’ai pas de voiture.</span>', rl: 'two sentences that share a noun become one: <span lang="fr">J’ai un ami. Il habite à Paris. → J’ai un ami qui habite à Paris.</span>', cp: 'build a comparison from two or three facts: <span lang="fr">Paul 1,80 m, Marc 1,70 m → Paul est plus grand que Marc.</span>' }[mod]) : ''}
               ${qs ? check('change', 'Change the Form', s.types.change, 'ask the same question another way: <span lang="fr">Tu parles français ? → Parles-tu français ?</span>') + check('ask', 'Ask the Question', s.types.ask, 'build the question that asks for the highlighted words: <span lang="fr">Je vais à Paris. → Où est-ce que tu vas ?</span>') : ''}
@@ -2365,7 +2382,7 @@
 
           <section class="group danger-zone">
             <h2>Delete Data</h2>
-            <p class="muted">Removes your results and your Custom, In Review, Learned and Incorrect Answers lists for <strong>${esc(MOD_NAME[mod])}</strong> only. The other modules keep their data, and your settings and the verb lists are kept.</p>
+            <p class="muted">Removes your results and your Custom, Seen, Done and Incorrect Answers lists for <strong>${esc(MOD_NAME[mod])}</strong> only. The other modules keep their data, and your settings and the verb lists are kept.</p>
             <button class="btn danger" data-act="delete">Delete Data</button>
           </section>
           ${nd || aa || pr ? '' : CREDIT.lefff + CREDIT.wikt}
@@ -2551,7 +2568,7 @@
           ? reviewKeys().sort((a, b) => (data.forms[b].last || 0) - (data.forms[a].last || 0))
           : learnedKeys().sort((a, b) => data.forms[b].learnedAt - data.forms[a].learnedAt);
         it = keys.map(k => { const f = data.forms[k], pk = D.parseKey(k);
-          return { key: k, dr: pk.id, title: f.answer || pk.id, fr: true, sub: `${pk.id} · ${(D.GROUP[pk.g] || {}).label || ''}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: (f.answer || '') + ' ' + pk.id }; });
+          return { key: k, dr: pk.id, title: f.answer || pk.id, fr: true, sub: `${pk.id} · ${(D.GROUP[pk.g] || {}).label || ''}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: (f.answer || '') + ' ' + pk.id }; });
       } else if (listKey === 'incorrect') {
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, dr: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
@@ -2566,7 +2583,7 @@
           ? reviewKeys().sort((a, b) => (data.forms[b].last || 0) - (data.forms[a].last || 0))
           : learnedKeys().sort((a, b) => data.forms[b].learnedAt - data.forms[a].learnedAt);
         it = keys.map(k => { const f = data.forms[k], pk = QS.parseKey(k);
-          return { key: k, qs: pk.id === 'yn' ? null : pk.id, title: f.answer || pk.id, fr: true, sub: QS.keyLabel(pk.id, pk.r) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: (f.answer || '') + ' ' + pk.id }; });
+          return { key: k, qs: pk.id === 'yn' ? null : pk.id, title: f.answer || pk.id, fr: true, sub: QS.keyLabel(pk.id, pk.r) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: (f.answer || '') + ' ' + pk.id }; });
       } else if (listKey === 'incorrect') {
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, qs: m.v === 'yn' ? null : m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
@@ -2581,7 +2598,7 @@
           ? reviewKeys().sort((a, b) => (data.forms[b].last || 0) - (data.forms[a].last || 0))
           : learnedKeys().sort((a, b) => data.forms[b].learnedAt - data.forms[a].learnedAt);
         it = keys.map(k => { const f = data.forms[k], pk = CJ.parseKey(k);
-          return { key: k, cj: pk.id, title: pk.id, fr: true, sub: CJ.keyLabel(pk.m) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: pk.id }; });
+          return { key: k, cj: pk.id, title: pk.id, fr: true, sub: CJ.keyLabel(pk.m) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: pk.id }; });
       } else if (listKey === 'incorrect') {
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, cj: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
@@ -2599,7 +2616,7 @@
           ? reviewKeys().sort((a, b) => (data.forms[b].last || 0) - (data.forms[a].last || 0))
           : learnedKeys().sort((a, b) => data.forms[b].learnedAt - data.forms[a].learnedAt);
         it = keys.map(k => { const f = data.forms[k], pk = P.parseKey(k);
-          return { key: k, guide: pk.use, title: pk.ans, fr: true, sub: useTitle(pk.use) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: pk.ans }; });
+          return { key: k, guide: pk.use, title: pk.ans, fr: true, sub: useTitle(pk.use) + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`), right: listKey === 'review' ? dots(f.streak) : '', match: pk.ans }; });
       } else if (listKey === 'incorrect') {
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, guide: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
@@ -2616,7 +2633,7 @@
         it = keys.map(k => {
           const f = data.forms[k], p = A.parseKey(k), x = A.BY_ID[p.id];
           return { key: k, aa: p.id, title: A.wordOf(x, p.f), fr: true,
-            sub: `${x.w} · ${A.FORM_LABEL[p.f]}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`),
+            sub: `${x.w} · ${A.FORM_LABEL[p.f]}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`),
             right: listKey === 'review' ? dots(f.streak) : '', match: x.w };
         });
       } else if (listKey === 'incorrect') {
@@ -2636,7 +2653,7 @@
         it = keys.map(k => {
           const f = data.forms[k], p = N.parseKey(k), n = N.BY_ID[p.id];
           return { key: k, noun: p.id, title: N.join(N.determiner('def', n, p.v), N.wordOf(n, p.v)), fr: true,
-            sub: `${N.nounEnglish(n, p.v)} · ${N.VARIANT_LABEL[p.v]}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`),
+            sub: `${N.nounEnglish(n, p.v)} · ${N.VARIANT_LABEL[p.v]}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`),
             right: listKey === 'review' ? dots(f.streak) : '', match: n.w };
         });
       } else if (listKey === 'incorrect') {
@@ -2658,7 +2675,7 @@
         const f = data.forms[k], p = V.parseKey(k);
         return {
           key: k, verb: p.id, title: V.formLabel(k), fr: true,
-          sub: `${p.id} · ${V.TENSE_LABEL[p.tense] || p.tense}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · learned ${fmtDate(f.learnedAt)}`),
+          sub: `${p.id} · ${V.TENSE_LABEL[p.tense] || p.tense}` + (listKey === 'review' ? ` · ${typeName(f.type)}` : ` · done ${fmtDate(f.learnedAt)}`),
           right: listKey === 'review' ? dots(f.streak) : '', match: p.id,
         };
       });
@@ -2795,7 +2812,7 @@
     const dotFor = (tense, slot) => {
       const f = data.forms[V.formKey(v.id, tense, slot)];
       if (!f) return '';
-      return f.learnedAt ? '<i class="ldot" title="Learned"></i>' : '<i class="rdot" title="In review"></i>';
+      return f.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>';
     };
     const impCell = slot => {
       const p = V.verbPart(v, 'imperatif', V.SLOT_PRONOUN[slot]);
@@ -2828,7 +2845,7 @@
           <h1 class="verb-title" lang="fr">${sayIt(esc(v.id), v.id)}${spkBtn(v.id)}</h1>
           ${tapHint('form')}
           <p class="verb-sub">${hasDefs(v) ? `<a href="#" class="def-link" data-act="meanings">${esc(V.englishGloss(v))}</a>` : esc(V.englishGloss(v))} · ${GROUP_NAME[v.group]} · ${AUX_NAME[v.aux]}${lvTag(verbLevel(v))}</p>
-          <p class="verb-legend"><span><i class="ldot"></i>learned form</span><span><i class="rdot"></i>reviewed form</span></p>
+          <p class="verb-legend"><span><i class="ldot"></i>form in Done</span><span><i class="rdot"></i>form in Seen</span></p>
           ${V.TENSES.map(t => `
             <section class="vt">
               <h2 lang="fr" style="color:${TENSE_COLOR[t.id]}">${esc(t.label)}</h2>
@@ -2926,7 +2943,7 @@
     const n = N.BY_ID[nounId];
     loadNDefs();
     const backLabel = nounFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
-    const dot = v => { const f = data.forms[N.formKey(n.id, v)]; return !f ? '' : f.learnedAt ? '<i class="ldot" title="Learned"></i>' : '<i class="rdot" title="In review"></i>'; };
+    const dot = v => { const f = data.forms[N.formKey(n.id, v)]; return !f ? '' : f.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>'; };
     const cellFor = v => {
       const w = N.wordOf(n, v), alts = N.altsOf(n, v);
       const d = N.join(N.determiner('def', n, v), w), i = N.join(N.determiner('ind', n, v), w);
@@ -2971,7 +2988,7 @@
           <h1 class="verb-title" lang="fr">${sayIt(esc(n.w), n.w)}${spkBtn(n.w)}</h1>
           ${tapHint('form')}
           <p class="verb-sub">${hasLink ? `<a href="#" class="def-link" data-act="meanings">${esc(n.en)}</a>` : esc(n.en)} · ${n.pluralOnly ? g0 + ' plural' : n.fem && n.fem !== n.w ? 'masculine and feminine' : n.person ? 'masculine or feminine' : g0} · ${groupName}, no. ${fmtNum(n.rank)}${lvTag(nounLevel(n))}</p>
-          <p class="verb-legend"><span><i class="ldot"></i>learned form</span><span><i class="rdot"></i>reviewed form</span></p>
+          <p class="verb-legend"><span><i class="ldot"></i>form in Done</span><span><i class="rdot"></i>form in Seen</span></p>
           <table class="nf-table">
             <tr><th></th><th>Singular</th><th>Plural</th></tr>
             ${rows.join('')}
@@ -3043,7 +3060,7 @@
     const x = A.BY_ID[aaId];
     loadADefs();
     const backLabel = aaBack.length ? A.BY_ID[aaBack[aaBack.length - 1]].w : aaFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
-    const dot = f => { const d = data.forms[A.formKey(x.id, f)]; return !d ? '' : d.learnedAt ? '<i class="ldot" title="Learned"></i>' : '<i class="rdot" title="In review"></i>'; };
+    const dot = f => { const d = data.forms[A.formKey(x.id, f)]; return !d ? '' : d.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>'; };
     const sayW = (w, f) => `${sayIt(esc(w), w)}${f ? dot(f) : ''}`;
     const groupName = AA_SOURCES[x.group].label;
     const isA = x.t === 'a';
@@ -3087,7 +3104,7 @@
           <h1 class="verb-title" lang="fr">${sayIt(esc(x.w), x.w)}${spkBtn(x.w)}</h1>
           ${tapHint(isA ? 'form' : 'word')}
           <p class="verb-sub">${hasLink ? `<a href="#" class="def-link" data-act="meanings">${esc(x.en)}</a>` : esc(x.en)} · ${isA ? 'adjective' : 'adverb'} · ${groupName}, no. ${fmtNum(x.rank)}${lvTag(aaLevel(x))}</p>
-          ${isA ? '<p class="verb-legend"><span><i class="ldot"></i>learned form</span><span><i class="rdot"></i>reviewed form</span></p>' : ''}
+          ${isA ? '<p class="verb-legend"><span><i class="ldot"></i>form in Done</span><span><i class="rdot"></i>form in Seen</span></p>' : ''}
           ${sections.join('')}
         </div>
       </div>`);
@@ -3346,7 +3363,7 @@
     return {
       custom: isDrill(mod) ? 'Tap the star on a quiz question or word page to add it here.' : mod === 'qs' ? 'Tap the star on a quiz question or question-word page to add it here.' : mod === 'cj' ? 'Tap the star on a quiz question or conjunction page to add it here.' : mod === 'pr' ? 'Tap the star on a quiz question or preposition page to add the preposition here.' : mod === 'aa' ? 'Tap the star on a quiz question or word page to add the word here.' : mod === 'nd' ? 'Tap the star on a quiz question or noun page to add the noun here.' : 'Tap the star on a quiz question or verb page to add the verb here.',
       review: 'Forms appear here after you answer them in a quiz.',
-      learned: 'Nothing learned yet. Answer a form correctly five times in a row to learn it.',
+      learned: 'Nothing here yet. Answer a form correctly three times in a row to move it here.',
       incorrect: 'Nothing here. Questions you miss appear here, and leave once you answer them correctly.',
     }[key] || 'No verbs in this list.';
   }
@@ -3414,6 +3431,16 @@
   function openGuide(target) { guideFrom = view; guideScroll = window.scrollY; guideTarget = typeof target === 'string' ? target : null; go('guide'); }
   // keep endings like "-eau" or "-s" on one line
   const nw = h => h.replace(/(^|[\s(/·])(-[a-zàâäçéèêëîïôöùûü]+)/g, '$1<span class="nw">$2</span>');
+  // "How it’s formed" can be one sentence, or a list of sentences, tables ({ table: [head, …rows] }) and examples ({ ex: [fr, en] })
+  function formBlocks(f) {
+    const blocks = Array.isArray(f) ? f : [f];
+    return '<div class="gd-form">' + blocks.map((b, i) => {
+      if (typeof b === 'string') return `<p>${i ? '' : '<strong>How it’s formed.</strong> '}${esc(b)}</p>`;
+      if (b.table) { const [head, ...rows] = b.table; return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => k ? `<td>${sayIt(esc(c), c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`; }
+      if (b.ex) return `<p class="gd-form-ex"><span class="fr" lang="fr">${sayIt(esc(b.ex[0]), b.ex[0])}</span><span class="en">${esc(b.ex[1])}</span></p>`;
+      return '';
+    }).join('') + '</div>';
+  }
   function viewGuide() {
     const G = window.GUIDE;
     const item = (x, color) => `
@@ -3422,7 +3449,7 @@
         <div class="q-rule"></div>
         ${x.list ? `<p class="gd-list" lang="fr">${esc(x.list)}</p>` : ''}
         <p>${esc(x.use)}</p>
-        ${x.form ? `<p class="gd-form"><strong>How it’s formed.</strong> ${esc(x.form)}</p>` : ''}
+        ${x.form ? formBlocks(x.form) : ''}
         ${x.rules ? `<dl class="gd-rules">${x.rules.map(([a, b]) => `<dt>${nw(esc(a))}</dt><dd lang="fr">${nw(esc(b))}</dd>`).join('')}</dl>` : ''}
         <ul class="gd-ex">${x.ex.map(([fr, en]) => `<li><span class="fr" lang="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></li>`).join('')}</ul>
       </section>`;
@@ -3619,13 +3646,13 @@
               <span class="t-chev">${ICON.chev}</span>
               <div class="t-num">${fmtNum(st.forms)}</div>
               <div class="t-label">${dr ? 'Sentences and forms studied' : qs ? 'Question forms studied' : cj ? 'Conjunctions and forms studied' : pr ? 'Uses studied' : aa ? 'Word forms studied' : nd ? 'Noun forms studied' : 'Verb forms studied'}</div>
-              <div class="t-note">${fmtNum(st.answered)} ${st.answered === 1 ? 'question' : 'questions'} answered · see In Review</div>
+              <div class="t-note">${fmtNum(st.answered)} ${st.answered === 1 ? 'question' : 'questions'} answered · listed in Seen</div>
             </button>
             <button class="tile" data-to="learned">
               <span class="t-chev">${ICON.chev}</span>
               <div class="t-num">${fmtNum(st.complete)}</div>
               <div class="t-label">${dr ? 'Sentences and forms learnt' : qs ? 'Question forms learnt' : cj ? 'Conjunctions and forms learnt' : pr ? 'Uses learnt' : aa ? 'Complete words learnt' : nd ? 'Complete nouns learnt' : 'Complete verbs learnt'}</div>
-              <div class="t-note">${pr ? 'answered right 5 times in a row' : aa ? 'every form of an adjective, or an adverb' : nd ? 'every form: singular, plural, feminine' : `every form, in all ${V.TENSES.length} tenses`} · see Learned</div>
+              <div class="t-note">${pr ? 'answered right 3 times in a row' : aa ? 'every form of an adjective, or an adverb' : nd ? 'every form: singular, plural, feminine' : `every form, in all ${V.TENSES.length} tenses`} · listed in Done</div>
             </button>
             <button class="tile" data-to="incorrect">
               <span class="t-chev">${ICON.chev}</span>
