@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '30';
+  const APP_VERSION = '31';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -3174,7 +3174,7 @@
       ${[['masculine', 0, 'le'], ['feminine', 1, 'la'], ['vowel', 2, "l'"], ['plural', 3, 'les']].map(([lab, i, a]) => `<tr><td class="g">${lab}</td><td lang="fr">${sayIt(esc(joins[i]), joins[i])} <small>${esc(joins[i])}${/'$/.test(joins[i]) ? '' : ' '}${egN[a]}</small></td></tr>`).join('')}
     </table>` : '';
     const uses = x.uses.map(u => items.find(it => it.id === u)).filter(Boolean)
-      .map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(it.ex[0][0]), it.ex[0][0])}</span><span class="use-en">${esc(it.ex[0][1])}</span></li>`).join('');
+      .map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(firstEx(it)[0]), firstEx(it)[0])}</span><span class="use-en">${esc(firstEx(it)[1])}</span></li>`).join('');
     const conf = x.confused.map(c => (P.BY_ID[c] ? `<a href="#" class="lk lk-a" data-pr="${esc(c)}" lang="fr">${esc(c)}</a>` : `<span lang="fr">${esc(c)}</span>`)).join(' · ');
     const G0 = P.GROUP[x.group];
     const node = el(`
@@ -3226,7 +3226,7 @@
     // whole entries of a topic's title and list: "bien que" matches "bien que, quoique", not "si bien que"
     const terms = it => (it.title + ' · ' + (it.list || '')).toLowerCase().replace(/’/g, "'").split(/[,·/:]| or | and /).map(t => t.trim());
     const tops = items.filter(it => terms(it).some(t => t === x.w || t.startsWith(x.w + ' ') || (/que$/.test(x.w) && t.startsWith(x.w.slice(0, -1) + "'")))).slice(0, 3);
-    const uses = tops.map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(it.ex[0][0]), it.ex[0][0])}</span><span class="use-en">${esc(it.ex[0][1])}</span></li>`).join('');
+    const uses = tops.map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(firstEx(it)[0]), firstEx(it)[0])}</span><span class="use-en">${esc(firstEx(it)[1])}</span></li>`).join('');
     // example sentences from the quiz
     const exs = CJ.examplesOf(x.id).slice(0, 3).map(p => CJ.build(p, { mode: 'c' }));
     const exHtml = exs.map(b => `<li><span class="use-ex" lang="fr">${sayIt(esc(b.ans.full), b.ans.full)}</span><span class="use-en">${esc(b.english)}</span></li>`).join('');
@@ -3282,7 +3282,7 @@
     const regs = ex ? `<h3 class="pg-h">In three registers</h3><ul class="uses">${QS.REGS.map(r => { const t = QS.strip(ex.forms[r][0]); return `<li><span class="use-t reg-t">${cap(QS.REG[r].label)} <span class="muted">(${QS.REG[r].how})</span></span><span class="use-ex" lang="fr">${sayIt(esc(t), t)}</span></li>`; }).join('')}<li><span class="use-en">${esc(ex.en)}</span></li></ul>` : '';
     const terms = it => (it.title + ' · ' + (it.list || '')).toLowerCase().replace(/’/g, "'").replace(/[?!.]/g, ' ').split(/[,·/:]| or | and /).map(t => t.trim());
     const tops = items.filter(it => terms(it).some(t => t === x.w || t.startsWith(x.w + ' ') || t.endsWith(' ' + x.w))).slice(0, 3);
-    const uses = tops.map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(it.ex[0][0]), it.ex[0][0])}</span><span class="use-en">${esc(it.ex[0][1])}</span></li>`).join('');
+    const uses = tops.map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(firstEx(it)[0]), firstEx(it)[0])}</span><span class="use-en">${esc(firstEx(it)[1])}</span></li>`).join('');
     const wl = id => (QS.BY_ID[id] ? `<a href="#" class="lk lk-a" data-qs="${esc(id)}" lang="fr">${esc(id)}</a>` : `<span lang="fr">${esc(id)}</span>`);
     const conf = x.confused.filter(c => !(FORMS[x.id] || []).some(f => f[1] === c)).map(wl).join(' · ');
     const node = el(`
@@ -3327,7 +3327,7 @@
     const w = x.w.toLowerCase();
     const has = t => t === w || t.startsWith(w + ' ') || t.endsWith(' ' + w) || t.includes(' ' + w + ' ') || t.includes('… ' + w);
     const tops = items.filter(it => terms(it).some(has)).slice(0, 3);
-    const uses = tops.map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(it.ex[0][0]), it.ex[0][0])}</span><span class="use-en">${esc(it.ex[0][1])}</span></li>`).join('');
+    const uses = tops.map(it => `<li><a href="#" class="use-t" data-guide="${esc(it.id)}">${esc(it.title)}</a><span class="use-ex" lang="fr">${sayIt(esc(firstEx(it)[0]), firstEx(it)[0])}</span><span class="use-en">${esc(firstEx(it)[1])}</span></li>`).join('');
     const exs = D.examplesOf(x.id).slice(0, 4).map(it => D.build(it));
     const exHtml = exs.map(b => `<li><span class="use-ex" lang="fr">${sayIt(esc(b.ans.full), b.ans.full)}</span><span class="use-en">${esc(b.english)}</span></li>`).join('');
     const wl = id => (D.BY_ID[id] ? `<a href="#" class="lk lk-a" data-dr="${esc(id)}" lang="fr">${esc(id)}</a>` : `<span lang="fr">${esc(id)}</span>`);
@@ -3431,16 +3431,21 @@
   function openGuide(target) { guideFrom = view; guideScroll = window.scrollY; guideTarget = typeof target === 'string' ? target : null; go('guide'); }
   // keep endings like "-eau" or "-s" on one line
   const nw = h => h.replace(/(^|[\s(/·])(-[a-zàâäçéèêëîïôöùûü]+)/g, '$1<span class="nw">$2</span>');
-  // "How it’s formed" can be one sentence, or a list of sentences, tables ({ table: [head, …rows] }) and examples ({ ex: [fr, en] })
-  function formBlocks(f) {
-    const blocks = Array.isArray(f) ? f : [f];
-    return '<div class="gd-form">' + blocks.map((b, i) => {
-      if (typeof b === 'string') return `<p>${i ? '' : '<strong>How it’s formed.</strong> '}${esc(b)}</p>`;
+  // A guide item’s explanation (use) and "How it’s formed" (form) can each be one sentence, or a list of
+  // sentences, each followed by its example ({ ex: [fr, en] }), and tables ({ table: [head, …rows] }).
+  // Examples left in the item’s ex list appear at the end, under "Other examples".
+  const gdBlocks = f => (f == null ? [] : Array.isArray(f) ? f : [f]);
+  const hasInlineEx = it => Array.isArray(it.use) || Array.isArray(it.form); // explanation broken into parts
+  const firstEx = it => { const b = gdBlocks(it.use).concat(gdBlocks(it.form)).find(b => b && b.ex); return b ? b.ex : (it.ex && it.ex[0]) || ['', '']; };
+  function textBlocks(f, cls, lead) {
+    return `<div class="${cls}">` + gdBlocks(f).map((b, i) => {
+      if (typeof b === 'string') return `<p>${i || !lead ? '' : lead}${esc(b)}</p>`;
       if (b.table) { const [head, ...rows] = b.table; return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => k ? `<td>${sayIt(esc(c), c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`; }
       if (b.ex) return `<p class="gd-form-ex"><span class="fr" lang="fr">${sayIt(esc(b.ex[0]), b.ex[0])}</span><span class="en">${esc(b.ex[1])}</span></p>`;
       return '';
     }).join('') + '</div>';
   }
+  const formBlocks = f => textBlocks(f, 'gd-form', '<strong>How it’s formed.</strong> ');
   function viewGuide() {
     const G = window.GUIDE;
     const item = (x, color) => `
@@ -3448,10 +3453,11 @@
         <h3 lang="fr"${color ? ` style="color:${color}"` : ''}>${esc(x.title)}${mod === 'pr' || mod === 'cj' || mod === 'qs' || isDrill(mod) ? '' : lvTag(GRAMMAR_LEVEL[x.id === 'subj' && !color ? 'subj_pron' : x.id])}</h3>
         <div class="q-rule"></div>
         ${x.list ? `<p class="gd-list" lang="fr">${esc(x.list)}</p>` : ''}
-        <p>${esc(x.use)}</p>
+        ${textBlocks(x.use, 'gd-use')}
         ${x.form ? formBlocks(x.form) : ''}
         ${x.rules ? `<dl class="gd-rules">${x.rules.map(([a, b]) => `<dt>${nw(esc(a))}</dt><dd lang="fr">${nw(esc(b))}</dd>`).join('')}</dl>` : ''}
-        <ul class="gd-ex">${x.ex.map(([fr, en]) => `<li><span class="fr" lang="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></li>`).join('')}</ul>
+        ${x.ex && x.ex.length && hasInlineEx(x) ? '<h4 class="gd-more">Other examples</h4>' : ''}
+        <ul class="gd-ex">${(x.ex || []).map(([fr, en]) => `<li><span class="fr" lang="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></li>`).join('')}</ul>
       </section>`;
     const node = el(`
       <div class="screen page guide-page">

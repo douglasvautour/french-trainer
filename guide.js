@@ -92,44 +92,105 @@ window.GUIDE = {
     {
       id: 'subj', title: 'Subject pronouns',
       list: 'je, tu, il, elle, on, nous, vous, ils, elles',
-      use: 'Who does the action. Use tu for one person you know well and vous for several people or politely for one. On means "one" or, in everyday speech, "we". Ils is used for a mixed group; elles only for an all-female group. Je becomes j’ before a vowel or a silent h.',
-      ex: [['On va au cinéma ?', 'Shall we go to the cinema?'], ['Vous parlez français ?', 'Do you speak French?']],
+      use: [
+        'Who does the action. Use tu for one person you know well, and vous for several people or politely for one.',
+        { ex: ['Vous parlez français ?', 'Do you speak French?'] },
+        'On means “one” or, in everyday speech, “we”.',
+        { ex: ['On va au cinéma ?', 'Shall we go to the cinema?'] },
+        'Ils is used for a mixed group; elles only for an all-female group.',
+        { ex: ['Paul et Marie ? Ils sont au travail.', 'Paul and Marie? They’re at work.'] },
+        'Je becomes j’ before a vowel or a silent h.',
+        { ex: ['J’habite à Nice.', 'I live in Nice.'] },
+      ],
+      ex: [],
     },
     {
       id: 'do', title: 'Direct object pronouns',
       list: 'me, te, le, la, nous, vous, les',
-      use: 'Replace a person or thing that follows the verb directly, without a preposition (je vois Marie → je la vois). They go before the verb, and before the auxiliary in compound tenses. Le and la become l’ before a vowel. In compound tenses with avoir, the past participle agrees with a direct object pronoun: la → -e, les → -s or -es.',
-      ex: [['Tu prends le livre ? — Oui, je le prends.', 'Are you taking the book? — Yes, I’m taking it.'], ['J’ai vu tes sœurs. Je les ai vues hier.', 'I saw your sisters. I saw them yesterday.'], ['Il nous regarde.', 'He is looking at us.']],
+      use: [
+        'Replace a person or thing that follows the verb directly, without a preposition (je vois Marie → je la vois).',
+        { ex: ['Tu prends le livre ? — Oui, je le prends.', 'Are you taking the book? — Yes, I’m taking it.'] },
+        'They go before the verb, and before the auxiliary in compound tenses.',
+        { ex: ['Ce livre ? Je l’ai lu hier.', 'This book? I read it yesterday.'] },
+        'Le and la become l’ before a vowel.',
+        { ex: ['Cette chanson ? Je l’adore.', 'That song? I love it.'] },
+        'In compound tenses with avoir, the past participle agrees with a direct object pronoun: la → -e, les → -s or -es.',
+        { ex: ['J’ai vu tes sœurs. Je les ai vues hier.', 'I saw your sisters. I saw them yesterday.'] },
+      ],
+      ex: [['Il nous regarde.', 'He is looking at us.']],
     },
     {
       id: 'io', title: 'Indirect object pronouns',
       list: 'me, te, lui, nous, vous, leur',
-      use: 'Replace à + a person (je parle à Paul → je lui parle). Common verbs: parler à, donner à, téléphoner à, écrire à, obéir à, plaire à, ressembler à. Lui means "to him" and "to her"; leur means "to them". There is no agreement with indirect objects.',
-      ex: [['Je téléphone à ma mère. Je lui téléphone.', 'I’m phoning my mother. I’m phoning her.'], ['Il leur a écrit.', 'He wrote to them.']],
+      use: [
+        'Replace à + a person (je parle à Paul → je lui parle).',
+        { ex: ['Je téléphone à ma mère. Je lui téléphone.', 'I’m phoning my mother. I’m phoning her.'] },
+        'Common verbs: parler à, donner à, téléphoner à, écrire à, obéir à, plaire à, ressembler à.',
+        { ex: ['Ce film plaît à mes parents. Il leur plaît.', 'My parents like this film. They like it.'] },
+        'Lui means “to him” and “to her”; leur means “to them”.',
+        { ex: ['Il leur a écrit.', 'He wrote to them.'] },
+        'There is no agreement with indirect objects.',
+        { ex: ['Mes sœurs ? Je leur ai parlé hier.', 'My sisters? I spoke to them yesterday.'] },
+      ],
+      ex: [],
     },
     {
       id: 'refl', title: 'Reflexive pronouns',
       list: 'me, te, se, nous, vous, se',
-      use: 'Used with reflexive (pronominal) verbs, where the action comes back to the subject or is part of the verb’s meaning: se lever (to get up), se souvenir (to remember). The pronoun matches the subject. In compound tenses these verbs use être, and the participle usually agrees with the subject. In the imperative, te becomes toi: lève-toi.',
-      ex: [['Je me réveille à sept heures.', 'I wake up at seven.'], ['Elles se sont amusées.', 'They had fun.'], ['Dépêchez-vous !', 'Hurry up!']],
+      use: [
+        'Used with reflexive (pronominal) verbs, where the action comes back to the subject or is part of the verb’s meaning: se lever (to get up), se souvenir (to remember).',
+        { ex: ['Tu te souviens de moi ?', 'Do you remember me?'] },
+        'The pronoun matches the subject.',
+        { ex: ['Je me réveille à sept heures.', 'I wake up at seven.'] },
+        'In compound tenses these verbs use être, and the participle usually agrees with the subject.',
+        { ex: ['Elles se sont amusées.', 'They had fun.'] },
+        'In the imperative, te becomes toi: lève-toi.',
+        { ex: ['Lève-toi, il est tard !', 'Get up, it’s late!'] },
+      ],
+      ex: [['Dépêchez-vous !', 'Hurry up!']],
     },
     {
       id: 'y', title: 'y',
       list: 'y',
-      use: 'Replaces a place (à, en, dans, chez + place) — "there" — and à + a thing or idea (penser à quelque chose → y penser). It is not used for people: for à + a person, use lui/leur. Before the futur and conditionnel of aller, y is left out (j’irai, not j’y irai).',
-      ex: [['Tu vas à Paris ? — Oui, j’y vais.', 'Are you going to Paris? — Yes, I’m going there.'], ['Je pense à mon examen. J’y pense.', 'I’m thinking about my exam. I’m thinking about it.']],
+      use: [
+        'Replaces a place (à, en, dans, chez + place): “there”.',
+        { ex: ['Tu vas à Paris ? — Oui, j’y vais.', 'Are you going to Paris? — Yes, I’m going there.'] },
+        'It also replaces à + a thing or idea (penser à quelque chose → y penser).',
+        { ex: ['Je pense à mon examen. J’y pense.', 'I’m thinking about my exam. I’m thinking about it.'] },
+        'It is not used for people: for à + a person, use lui or leur.',
+        { ex: ['Je réponds à la lettre : j’y réponds. Je réponds à Paul : je lui réponds.', 'I answer the letter: I answer it. I answer Paul: I answer him.'] },
+        'Before the futur and conditionnel of aller, y is left out (j’irai, not j’y irai).',
+        { ex: ['Tu vas à Rome cet été ? — Oui, j’irai en juillet.', 'Are you going to Rome this summer? — Yes, I’ll go in July.'] },
+      ],
+      ex: [],
     },
     {
       id: 'en', title: 'en',
       list: 'en',
-      use: 'Replaces de + a thing: a partitive (du, de la, des — "some"), a quantity (j’en ai deux), and complements with de (parler de, se souvenir de, venir de). The past participle never agrees with en.',
-      ex: [['Tu veux du café ? — Oui, j’en veux.', 'Do you want some coffee? — Yes, I want some.'], ['Il parle de son voyage. Il en parle.', 'He is talking about his trip. He is talking about it.'], ['Elle revient de Lyon. Elle en revient.', 'She is coming back from Lyon. She is coming back from there.']],
+      use: [
+        'Replaces de + a thing. It replaces a partitive (du, de la, des: “some”).',
+        { ex: ['Tu veux du café ? — Oui, j’en veux.', 'Do you want some coffee? — Yes, I want some.'] },
+        'It replaces a quantity: the number stays at the end.',
+        { ex: ['Tu as des frères ? — Oui, j’en ai deux.', 'Do you have brothers? — Yes, I have two.'] },
+        'It replaces complements with de (parler de, se souvenir de, venir de).',
+        { ex: ['Il parle de son voyage. Il en parle.', 'He is talking about his trip. He is talking about it.'] },
+        'The past participle never agrees with en.',
+        { ex: ['Des pommes ? J’en ai mangé trois.', 'Apples? I ate three.'] },
+      ],
+      ex: [['Elle revient de Lyon. Elle en revient.', 'She is coming back from Lyon. She is coming back from there.']],
     },
     {
       id: 'order', title: 'Pronoun order',
       list: 'me te se nous vous → le la les → lui leur → y → en',
-      use: 'When there are several pronouns before the verb, they always come in this order. Me/te/nous/vous and lui/leur can’t be used together. In affirmative commands, pronouns go after the verb: direct object before indirect, then y, then en (donne-le-moi, donnez-leur-en).',
-      ex: [['Il me le donne.', 'He gives it to me.'], ['Je la lui ai prêtée.', 'I lent it to him.'], ['Je leur en parlerai.', 'I will talk to them about it.']],
+      use: [
+        'When there are several pronouns before the verb, they always come in this order.',
+        { ex: ['Il me le donne.', 'He gives it to me.'] },
+        'Me, te, nous, vous and lui, leur can’t be used together: use à + a stressed pronoun instead.',
+        { ex: ['Il me présente à elle.', 'He introduces me to her.'] },
+        'In affirmative commands, pronouns go after the verb: direct object before indirect, then y, then en (donne-le-moi, donnez-leur-en).',
+        { ex: ['Ton stylo ? Prête-le-moi, s’il te plaît.', 'Your pen? Lend it to me, please.'] },
+      ],
+      ex: [['Je la lui ai prêtée.', 'I lent it to him.'], ['Je leur en parlerai.', 'I will talk to them about it.']],
     },
   ],
 };
@@ -138,7 +199,10 @@ window.GUIDE = {
 window.GUIDE.nouns = [
   {
     id: 'plural', title: 'Making nouns plural',
-    use: 'Most nouns add -s. The -s (or -x) is usually silent, so in speech the determiner (les, des, mes…) is what tells you it’s plural.',
+    use: [
+      'Most nouns add -s. The -s (or -x) is usually silent, so in speech the determiner (les, des, mes…) is what tells you it’s plural.',
+      { ex: ['J’ai lu le livre. J’ai lu les livres.', 'I read the book. I read the books.'] },
+    ],
     rules: [
       ['Most nouns: add -s', 'un livre → des livres'],
       ['-s, -x, -z: no change', 'un bras → des bras · une voix → des voix · un nez → des nez'],
@@ -153,7 +217,11 @@ window.GUIDE.nouns = [
   },
   {
     id: 'gender', title: 'Guessing the gender from the ending',
-    use: 'Every noun is masculine or feminine, and no rule covers them all, so it’s best to learn each noun with its determiner (un livre, une table). Endings are a good guide, though.',
+    use: [
+      'Every noun is masculine or feminine, and no rule covers them all, so it’s best to learn each noun with its determiner (un livre, une table).',
+      { ex: ['Le fromage et la viande', 'Cheese and meat'] },
+      'Endings are a good guide, though.',
+    ],
     rules: [
       ['Usually masculine', '-age (le voyage), -ment (le moment), -eau (le bateau), -isme (le tourisme), -oir (le miroir), -et (le jouet), -ier (le cahier), -al (le journal), -in (le jardin), -o (le vélo)'],
       ['Exceptions', 'la page, la plage, l’image, la cage · l’eau, la peau · la fin, la main · la photo, la radio, la moto'],
@@ -162,7 +230,7 @@ window.GUIDE.nouns = [
       ['-eur', 'qualities are feminine (la peur, la couleur, la chaleur) but le bonheur, le malheur, l’honneur; people and machines are masculine (le docteur, le moteur)'],
       ['Always masculine', 'days, months and seasons (le lundi, le printemps), languages (le français), trees, metals and colours (le rouge)'],
     ],
-    ex: [['Le fromage et la viande', 'Cheese and meat'], ['Une décision importante', 'An important decision']],
+    ex: [['Une décision importante', 'An important decision']],
   },
   {
     id: 'people', title: 'Nouns for people: when the gender changes',
@@ -178,7 +246,10 @@ window.GUIDE.nouns = [
   },
   {
     id: 'two', title: 'Same word, two genders, two meanings',
-    use: 'A few nouns mean something different in the masculine and the feminine. The app treats them as separate nouns.',
+    use: [
+      'A few nouns mean something different in the masculine and the feminine. The app treats them as separate nouns.',
+      { ex: ['On fait un tour près de la tour Eiffel ?', 'Shall we take a walk near the Eiffel Tower?'] },
+    ],
     rules: [
       ['le livre / la livre', 'book / pound'],
       ['le tour / la tour', 'turn, trip / tower'],
@@ -205,54 +276,77 @@ window.GUIDE.nouns = [
 window.GUIDE.dets = [
   {
     id: 'def', title: 'Definite articles', list: 'le, la, l’, les',
-    use: '“The”, for something specific. French also uses them for things in general, where English uses no article: J’aime le café (I like coffee). Also for languages, countries, body parts and habits on days of the week (le lundi = on Mondays).',
+    use: [
+      '“The”, for something specific.',
+      { ex: ['Le livre est sur la table.', 'The book is on the table.'] },
+      'French also uses them for things in general, where English uses no article: J’aime le café (I like coffee).',
+      { ex: ['J’aime le chocolat.', 'I like chocolate.'] },
+      'They’re also used for languages, countries and body parts.',
+      { ex: ['Elle a mal à la tête.', 'She has a headache.'] },
+      'And for habits on days of the week (le lundi = on Mondays).',
+      { ex: ['Le lundi, je vais à la piscine.', 'On Mondays I go to the swimming pool.'] },
+    ],
     rules: [
       ['Before a vowel or silent h', 'le / la → l’: l’école, l’homme (but le héros, with an aspirated h)'],
       ['à and de join with le and les', 'à + le = au, à + les = aux · de + le = du, de + les = des (au cinéma, le livre du professeur)'],
     ],
-    ex: [['Le livre est sur la table.', 'The book is on the table.'], ['J’aime le chocolat.', 'I like chocolate.'], ['Elle a mal à la tête.', 'She has a headache.']],
+    ex: [],
   },
   {
     id: 'ind', title: 'Indefinite articles', list: 'un, une, des',
-    use: '“A” or “an”, and des for more than one, where English often uses “some” or nothing at all: J’ai des amis (I have friends).',
+    use: [
+      '“A” or “an”, and des for more than one, where English often uses “some” or nothing at all: J’ai des amis (I have friends).',
+      { ex: ['Il y a un chat dans le jardin.', 'There’s a cat in the garden.'] },
+    ],
     rules: [
       ['After a negative', 'un, une, des → de (d’): Je n’ai pas de voiture (but with être they stay: Ce n’est pas une voiture)'],
       ['Before a plural adjective', 'des → de when the adjective comes first, in careful French: de beaux jours, de grandes maisons'],
       ['Jobs after être', 'no article: Elle est médecin (but C’est un bon médecin)'],
     ],
-    ex: [['Il y a un chat dans le jardin.', 'There’s a cat in the garden.'], ['Je n’ai pas de frère.', 'I don’t have a brother.']],
+    ex: [['Je n’ai pas de frère.', 'I don’t have a brother.']],
   },
   {
     id: 'part', title: 'Partitive articles', list: 'du, de la, de l’',
-    use: '“Some” or “any”, often nothing in English, for an amount of something you don’t count: food and drink (du pain, de l’eau), materials, and things like courage or patience. Common after manger, boire, vouloir, acheter, avoir, il y a, and faire du sport.',
+    use: [
+      '“Some” or “any”, often nothing in English, for an amount of something you don’t count: food and drink (du pain, de l’eau), materials, and things like courage or patience.',
+      { ex: ['Il faut de la patience.', 'It takes patience.'] },
+      'Common after manger, boire, vouloir, acheter, avoir, il y a, and faire du sport.',
+      { ex: ['Tu veux du café ?', 'Do you want some coffee?'] },
+    ],
     rules: [
       ['Before a vowel or silent h', 'du / de la → de l’: de l’eau, de l’argent'],
       ['After a negative', '→ de (d’): Je ne bois pas de café · Il n’y a plus d’eau'],
       ['With amounts', '→ de: beaucoup de pain, un verre d’eau, un peu de sel, assez d’argent'],
       ['Likes and dislikes', 'aimer, adorer, préférer, détester talk about things in general, so they take le / la: J’aime le pain (but Je mange du pain)'],
     ],
-    ex: [['Tu veux du café ?', 'Do you want some coffee?'], ['Il faut de la patience.', 'It takes patience.'], ['Je ne mange pas de viande.', 'I don’t eat meat.']],
+    ex: [['Je ne mange pas de viande.', 'I don’t eat meat.']],
   },
   {
     id: 'pos', title: 'Possessive determiners', list: 'mon, ma, mes · ton, ta, tes · son, sa, ses · notre, nos · votre, vos · leur, leurs',
-    use: '“My, your, his, her, our, their.” The determiner agrees with the thing owned, not the owner: son père and sa mère can both mean his or her father and mother.',
+    use: [
+      '“My, your, his, her, our, their.” The determiner agrees with the thing owned, not the owner: son père and sa mère can both mean his or her father and mother.',
+      { ex: ['Sa voiture est rouge.', 'His (or her) car is red.'] },
+    ],
     rules: [
       ['je', 'mon (m.) · ma (f.) · mes (pl.)'], ['tu', 'ton · ta · tes'], ['il, elle, on', 'son · sa · ses'],
       ['nous', 'notre · nos'], ['vous', 'votre · vos'], ['ils, elles', 'leur · leurs'],
       ['Before a vowel or silent h', 'ma, ta, sa → mon, ton, son even for feminine nouns: mon amie, son école, ton histoire'],
       ['Body parts', 'with a reflexive verb, use le / la / les instead: Je me lave les mains (not mes mains)'],
     ],
-    ex: [['Sa voiture est rouge.', 'His (or her) car is red.'], ['Mon amie Claire arrive demain.', 'My friend Claire arrives tomorrow.']],
+    ex: [['Mon amie Claire arrive demain.', 'My friend Claire arrives tomorrow.']],
   },
   {
     id: 'dem', title: 'Demonstrative determiners', list: 'ce, cet, cette, ces',
-    use: '“This, that, these, those.” French uses the same word for “this” and “that”.',
+    use: [
+      '“This, that, these, those.” French uses the same word for “this” and “that”.',
+      { ex: ['Cet hôtel est trop cher.', 'This hotel is too expensive.'] },
+    ],
     rules: [
       ['ce', 'masculine: ce livre'], ['cet', 'masculine before a vowel or silent h: cet homme, cet arbre (but ce héros)'],
       ['cette', 'feminine: cette maison'], ['ces', 'plural: ces livres, ces maisons'],
       ['-ci and -là', 'add them to the noun to make the difference: ce livre-ci (this book) / ce livre-là (that book)'],
     ],
-    ex: [['Cet hôtel est trop cher.', 'This hotel is too expensive.'], ['Tu préfères cette robe-ci ou cette robe-là ?', 'Do you prefer this dress or that one?']],
+    ex: [['Tu préfères cette robe-ci ou cette robe-là ?', 'Do you prefer this dress or that one?']],
   },
 ];
 
@@ -260,7 +354,12 @@ window.GUIDE.dets = [
 window.GUIDE.adjs = [
   {
     id: 'agree', title: 'Agreement', list: 'vert, verte, verts, vertes',
-    use: 'An adjective takes the gender and number of the noun or pronoun it describes: masculine or feminine, singular or plural. It agrees after être too: la robe est verte, elles sont contentes.',
+    use: [
+      'An adjective takes the gender and number of the noun or pronoun it describes: masculine or feminine, singular or plural.',
+      { ex: ['Elle porte une robe verte.', 'She is wearing a green dress.'] },
+      'It agrees after être too: la robe est verte, elles sont contentes.',
+      { ex: ['Nous sommes contentes.', 'We (f.) are happy.'] },
+    ],
     rules: [
       ['Feminine: add -e', 'vert → verte, grand → grande; no change if it already ends in -e: rapide, rouge'],
       ['Plural: add -s', 'vert → verts, verte → vertes; no change after -s or -x: français, heureux'],
@@ -272,34 +371,47 @@ window.GUIDE.adjs = [
       ['Masculine and feminine together', 'the masculine plural: Paul et Marie sont contents'],
       ['Some never change', 'marron, orange, super, cool: des chaussures marron'],
     ],
-    ex: [['Elle porte une robe verte.', 'She is wearing a green dress.'], ['Les enfants sont heureux.', 'The children are happy.'], ['Nous sommes contentes.', 'We (f.) are happy.']],
+    ex: [['Les enfants sont heureux.', 'The children are happy.']],
   },
   {
     id: 'beau', title: 'beau, nouveau, vieux', list: 'beau / bel / belle · nouveau / nouvel / nouvelle · vieux / vieil / vieille',
-    use: 'Five adjectives have a special masculine form before a noun that starts with a vowel or a silent h, so that they flow into the noun: bel, nouvel, vieil, fol, mol.',
+    use: [
+      'Five adjectives have a special masculine form before a noun that starts with a vowel or a silent h, so that they flow into the noun: bel, nouvel, vieil, fol, mol.',
+      { ex: ['C’est un bel appartement.', 'It’s a beautiful apartment.'] },
+    ],
     rules: [
       ['Before a vowel', 'un bel arbre, un nouvel ami, un vieil homme'],
       ['Before a consonant', 'un beau jardin, un nouveau livre, un vieux chien'],
       ['Feminine', 'belle, nouvelle, vieille: une belle maison'],
       ['Plural', 'beaux, nouveaux, vieux: de beaux arbres'],
     ],
-    ex: [['C’est un bel appartement.', 'It’s a beautiful apartment.'], ['J’ai un nouvel ami.', 'I have a new friend.']],
+    ex: [['J’ai un nouvel ami.', 'I have a new friend.']],
   },
   {
     id: 'place', title: 'Position', list: 'une maison verte · une belle maison',
-    use: 'Most adjectives go after the noun: colours, nationalities, shapes, and longer adjectives (une voiture rouge, un film intéressant). A few short, common ones go before it.',
+    use: [
+      'Most adjectives go after the noun: colours, nationalities, shapes, and longer adjectives (une voiture rouge, un film intéressant).',
+      { ex: ['C’est un film intéressant.', 'It’s an interesting film.'] },
+      'A few short, common ones go before it.',
+      { ex: ['Nous avons une belle maison.', 'We have a beautiful house.'] },
+    ],
     rules: [
       ['BAGS: before the noun', 'Beauty (beau, joli), Age (jeune, vieux, nouveau), Goodness (bon, mauvais, gentil), Size (grand, petit, gros, long)'],
       ['Some change meaning', 'un ancien ami (a former friend) / une maison ancienne (an old house); ma propre chambre (my own room) / une chambre propre (a clean room)'],
       ['des → de before an adjective', 'in careful French: de belles maisons (des belles maisons is common when speaking)'],
     ],
-    ex: [['Nous avons une belle maison.', 'We have a beautiful house.'], ['C’est un film intéressant.', 'It’s an interesting film.'], ['Il a un petit chien noir.', 'He has a small black dog.']],
+    ex: [['Il a un petit chien noir.', 'He has a small black dog.']],
   },
 ];
 window.GUIDE.advs = [
   {
     id: 'ment', title: 'Adverbs in -ment', list: 'lent → lentement',
-    use: 'Most adverbs of manner (how something is done) are made from an adjective, like English -ly. They never change: no agreement.',
+    use: [
+      'Most adverbs of manner (how something is done) are made from an adjective, like English -ly.',
+      { ex: ['Il parle lentement.', 'He speaks slowly.'] },
+      'They never change: no agreement.',
+      { ex: ['Elles parlent lentement.', 'They (f.) speak slowly.'] },
+    ],
     rules: [
       ['Feminine + -ment', 'lent → lente → lentement, heureux → heureuse → heureusement'],
       ['After a vowel: masculine + -ment', 'vrai → vraiment, poli → poliment, absolu → absolument'],
@@ -308,16 +420,19 @@ window.GUIDE.advs = [
       ['Some take -ément', 'précis → précisément, profond → profondément, énorme → énormément'],
       ['Irregular', 'bon → bien, mauvais → mal, gentil → gentiment, bref → brièvement'],
     ],
-    ex: [['Il parle lentement.', 'He speaks slowly.'], ['Elle conduit prudemment.', 'She drives carefully.']],
+    ex: [['Elle conduit prudemment.', 'She drives carefully.']],
   },
   {
     id: 'other', title: 'Other adverbs', list: 'bien, mal, vite, souvent, toujours, beaucoup, ici…',
-    use: 'Many common adverbs don’t end in -ment. They say how (bien, mal, vite), how often (souvent, parfois, toujours), how much (beaucoup, peu, trop), when (demain, bientôt, tard) or where (ici, loin, partout).',
+    use: [
+      'Many common adverbs don’t end in -ment. They say how (bien, mal, vite), how often (souvent, parfois, toujours), how much (beaucoup, peu, trop), when (demain, bientôt, tard) or where (ici, loin, partout).',
+      { ex: ['Nous voyageons souvent.', 'We often travel.'] },
+    ],
     rules: [
       ['Position', 'usually right after the verb: Il travaille beaucoup. Elle chante bien.'],
       ['ne … jamais', 'jamais needs ne before the verb: Il ne travaille jamais.'],
       ['Compound tenses', 'short adverbs go between the auxiliary and the participle: J’ai bien dormi.'],
     ],
-    ex: [['Nous voyageons souvent.', 'We often travel.'], ['Tu marches vite.', 'You walk fast.'], ['Elle ne mange jamais ici.', 'She never eats here.']],
+    ex: [['Tu marches vite.', 'You walk fast.'], ['Elle ne mange jamais ici.', 'She never eats here.']],
   },
 ];
