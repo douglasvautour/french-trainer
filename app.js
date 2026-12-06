@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '31';
+  const APP_VERSION = '32';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -19,7 +19,7 @@
   const verbLevel = v => LV.v[v.inf] || null;
   const nounLevel = n => LV.n[n.w] || null;
   const aaLevel = x => LV[x.t][x.w] || null;
-  const GRAMMAR_LEVEL = { present: 'A1', pc: 'A1', imperatif: 'A1', imparfait: 'A2', futur: 'A2', cond: 'A2', pqp: 'B1', subj: 'B1', cp: 'B1', fa: 'B2', ps: 'C1',
+  const GRAMMAR_LEVEL = { present: 'A1', pc: 'A1', imperatif: 'A1', fproche: 'A1', precent: 'A1', imparfait: 'A2', futur: 'A2', cond: 'A2', pqp: 'B1', subj: 'B1', cp: 'B1', fa: 'B2', ps: 'C1',
     subj_pron: 'A1', refl: 'A1', do: 'A2', io: 'A2', y: 'A2', en: 'A2', order: 'B1', modal: 'A2', def: 'A1', ind: 'A1', part: 'A1', pos: 'A1', dem: 'A1', plural: 'A1',
     agree: 'A1', place: 'A2', ment: 'A2', other: 'A1' };
   const lvTag = l => (l ? ` <span class="lvl lvl-${l}" title="CEFR level ${l}">${l}</span>` : '');
@@ -122,7 +122,7 @@
     otherVerbs: { modal: false },
     agree: { focus: false },
     pronouns: Object.fromEntries(V.PRONOUNS.map(p => [p, true])),
-    tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'pc', 'imparfait', 'futur'].includes(t.id)])),
+    tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'fproche', 'precent', 'pc', 'imparfait', 'futur'].includes(t.id)])),
     sources: { common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const EMPTY_DATA = () => ({ custom: [], excluded: [], forms: {}, events: [], missed: {} });
@@ -209,7 +209,7 @@
   const DEFAULT_VB = () => ({
     num: 10,
     types: { fill: true, dnd: true, spot: true },
-    tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'pc', 'imparfait', 'futur'].includes(t.id)])),
+    tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'fproche', 'precent', 'pc', 'imparfait', 'futur'].includes(t.id)])),
     sources: { common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const settingsFor = (m, raw) => (m === 'vb' ? merge(DEFAULT_VB(), raw) : m === 'nd' ? merge(DEFAULT_ND(), raw) : m === 'aa' ? merge(DEFAULT_AA(), raw) : m === 'pr' ? merge(DEFAULT_PR(), raw) : m === 'cj' ? merge(DEFAULT_CJ(), raw) : m === 'qs' ? merge(DEFAULT_QS(), raw) : isDrill(m) ? merge(DEFAULT_DR(m), raw) : migrateSettings(raw));
@@ -545,10 +545,9 @@
     if (quiz.i >= quiz.qs.length) quiz.done = true;
   }
 
-  // One colour per tense, in checklist order (deep shades of a pastel rainbow)
+  // One colour per tense, in checklist (CEFR) order: deep shades of a rainbow, red to magenta
   const TENSE_COLOR = {
-    present: '#872222', pc: '#874C22', imparfait: '#876D22', futur: '#4C8722', cond: '#228754',
-    pqp: '#228787', fa: '#225D87', subj: '#222A87', cp: '#542287', ps: '#872265', imperatif: '#7A4A1E',
+    present: '#862323', imperatif: '#864F23', fproche: '#867B23', precent: '#658623', pc: '#398623', imparfait: '#238639', futur: '#238665', cond: '#237B86', pqp: '#234F86', subj: '#232386', cp: '#4F2386', fa: '#7B2386', ps: '#862365',
   };
 
   /* ---------------- Icons ---------------- */
@@ -1047,7 +1046,7 @@
         }
         if (!out) break;
         // reflexive verbs: the reflexive pronoun is shown in grey in front of the blank ("se | lève"), so only the verb is asked
-        const refl = v.refl ? ['me', 'te', 'se', 'nous', 'vous', 'se'][i] : '';
+        const refl = v.refl && !V.PERIPH[tense] ? ['me', 'te', 'se', 'nous', 'vous', 'se'][i] : ''; // futur proche: je vais me lever
         const bare = refl ? blanks.map(b => b.replace(/^(me |m'|te |t'|se |s'|nous |vous )/, '')) : blanks;
         out.push({ i, label: V.SLOT_LABEL[i], refl, canon: bare[0], acceptBlank: [...new Set(bare.concat(blanks))], acceptFull: [...new Set(fulls)] });
       }
@@ -2825,7 +2824,7 @@
       const pr = V.SLOT_PRONOUN[slot];
       const p = V.verbPart(v, tense, pr);
       if (!p) return `<div class="vf missing"><span class="pr">${slotLabel[slot]}</span> —</div>`;
-      const a = V.assemble(pr, v, p.canon);
+      const a = V.assemble(pr, v, p.canon, tense);
       // split "j'ai" / "il se lève" into pronoun part and verb part
       let pron = a.prefix, rest = p.canon;
       if (slot === 2 && !v.impersonal) pron = pron.replace(/^il/, 'il/elle/on');
@@ -3536,7 +3535,7 @@
     const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
     return [1.2, 1.6, 2, 3, 4, 5, 6, 8, 10].find(x => f <= x) * p; // the top is a round number with a round half
   }
-  const TENSE_SHORT = { present: 'présent', pc: 'p. composé', imparfait: 'imparfait', futur: 'futur', cond: 'conditionnel', pqp: 'p.-q.-parfait',
+  const TENSE_SHORT = { present: 'présent', fproche: 'f. proche', precent: 'p. récent', pc: 'p. composé', imparfait: 'imparfait', futur: 'futur', cond: 'conditionnel', pqp: 'p.-q.-parfait',
     fa: 'f. antérieur', subj: 'subjonctif', cp: 'cond. passé', ps: 'p. simple', imperatif: 'impératif' };
   // time buckets for the daily chart: days (up to 60), else weeks (up to two years), else months
   function timeBuckets(ev) {
