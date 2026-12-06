@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '32';
+  const APP_VERSION = '33';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -123,7 +123,7 @@
     agree: { focus: false },
     pronouns: Object.fromEntries(V.PRONOUNS.map(p => [p, true])),
     tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'fproche', 'precent', 'pc', 'imparfait', 'futur'].includes(t.id)])),
-    sources: { common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
+    sources: { lessons: false, common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const EMPTY_DATA = () => ({ custom: [], excluded: [], forms: {}, events: [], missed: {} });
   function merge(def, val) {
@@ -195,7 +195,7 @@
     answerForms: { adj: true, adv: true },
     adjs: { agree: true, place: true },
     advs: { ment: true, other: true },
-    sources: { common: true, g1: false, g2: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
+    sources: { lessons: false, common: true, g1: false, g2: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const DEFAULT_ND = () => ({
     num: 10,
@@ -204,13 +204,13 @@
     answerForms: { noun: true, det: true },
     dets: { def: true, ind: true, part: true, pos: true, dem: true },
     nouns: { plural: true },
-    sources: { common: true, g1: false, g2: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
+    sources: { lessons: false, common: true, g1: false, g2: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const DEFAULT_VB = () => ({
     num: 10,
     types: { fill: true, dnd: true, spot: true },
     tenses: Object.fromEntries(V.TENSES.map(t => [t.id, ['present', 'fproche', 'precent', 'pc', 'imparfait', 'futur'].includes(t.id)])),
-    sources: { common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
+    sources: { lessons: false, common: true, g1: false, g2: false, g3: false, custom: false, review: false, learned: false, incorrect: false, lvA1: false, lvA2: false, lvB1: false, lvB2: false, lvC1: false, lvC2: false },
   });
   const settingsFor = (m, raw) => (m === 'vb' ? merge(DEFAULT_VB(), raw) : m === 'nd' ? merge(DEFAULT_ND(), raw) : m === 'aa' ? merge(DEFAULT_AA(), raw) : m === 'pr' ? merge(DEFAULT_PR(), raw) : m === 'cj' ? merge(DEFAULT_CJ(), raw) : m === 'qs' ? merge(DEFAULT_QS(), raw) : isDrill(m) ? merge(DEFAULT_DR(m), raw) : migrateSettings(raw));
   const LEARN_AT = 3; // correct answers in a row that move a form to Done
@@ -281,7 +281,7 @@
   // Prepositions: a group lists its prepositions, or (verbs and adjectives) its guide topics
   const prGroupItems = key => { const ws = P.WORDS.filter(x => x.group === key).map(x => x.id); return ws.length ? ws : ((window.GUIDE && window.GUIDE.preps || []).find(g => g.id === key) || { items: [] }).items.map(it => 'g:' + it.id); };
   // Negation, Relative Pronouns, Comparisons: the words a group's sentences practise
-  const groupIds = key => isDrill(mod) ? [...new Set(DRILL[mod].ITEMS.filter(it => it.group === key).map(it => it.word))].filter(id => DRILL[mod].BY_ID[id]) : mod === 'qs' ? QS.WORDS.filter(x => x.group === key).map(x => x.id) : mod === 'cj' ? CJ.WORDS.filter(x => x.group === key).map(x => x.id) : mod === 'pr' ? prGroupItems(key) : mod === 'aa' ? A.WORDS.filter(x => (key.startsWith('lv') ? aaLevel(x) === key.slice(2) : x.group === key)).map(x => x.id)
+  const groupIds = key => key === 'lessons' ? lessonIds(mod).filter(known) : isDrill(mod) ? [...new Set(DRILL[mod].ITEMS.filter(it => it.group === key).map(it => it.word))].filter(id => DRILL[mod].BY_ID[id]) : mod === 'qs' ? QS.WORDS.filter(x => x.group === key).map(x => x.id) : mod === 'cj' ? CJ.WORDS.filter(x => x.group === key).map(x => x.id) : mod === 'pr' ? prGroupItems(key) : mod === 'aa' ? A.WORDS.filter(x => (key.startsWith('lv') ? aaLevel(x) === key.slice(2) : x.group === key)).map(x => x.id)
     : key.startsWith('lv') ? (mod === 'nd' ? N.NOUNS.filter(n => nounLevel(n) === key.slice(2)).map(n => n.id) : V.VERBS.filter(v => verbLevel(v) === key.slice(2)).map(v => v.id))
     : mod === 'nd' ? N.NOUNS.filter(n => n.group === key).map(n => n.id) : V.VERBS.filter(v => (key === 'common' ? v.common : v.group === +key.slice(1))).map(v => v.id);
   function toggleCustom(id) {
@@ -297,7 +297,7 @@
   function buildPool() {
     const T = selTenses(), P = selPronouns(), src = settings.sources;
     const ids = new Set();
-    ['common', 'g1', 'g2', 'g3', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
+    ['lessons', 'common', 'g1', 'g2', 'g3', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
     if (src.custom) data.custom.forEach(id => { if (V.BY_ID[id]) ids.add(id); });
     const verbs = [...ids];
     const forms = [];
@@ -593,8 +593,8 @@
     Speech.stop();
     if (v === 'list' && view === 'settings') settingsScroll = window.scrollY;
     if (v === 'verb' && view === 'list') listRestore = { y: window.scrollY, shown: listShown };
-    if (v === 'home' && quiz) quiz = null; // leaving the trainer ends the quiz (answers are already saved)
-    if (v === 'quiz' && view === 'home') newQuiz();
+    if ((v === 'home' || v === 'drills') && quiz) quiz = null; // leaving the trainer ends the quiz (answers are already saved)
+    if (v === 'quiz' && (view === 'home' || view === 'drills')) newQuiz();
     if (v === 'quiz') refreshQuizIfNeeded();
     view = v;
     render();
@@ -603,7 +603,7 @@
   function render() {
     const app = $('#app');
     app.innerHTML = '';
-    app.appendChild({ home: viewHome, quiz: viewQuiz, settings: viewSettings, progress: viewProgress, list: viewList, verb: viewVerb, guide: viewGuide, meanings: viewMeanings, noun: viewNoun, nmeanings: viewNMeanings, appsettings: viewAppSettings, aaword: viewAWord, aameanings: viewAMeanings, prword: viewPWord, cjword: viewCWord, qsword: viewQWord, drword: viewDWord }[view]());
+    app.appendChild({ home: viewHome, quiz: viewQuiz, settings: viewSettings, progress: viewProgress, list: viewList, verb: viewVerb, guide: viewGuide, meanings: viewMeanings, noun: viewNoun, nmeanings: viewNMeanings, appsettings: viewAppSettings, drills: viewDrills, lessons: viewLessons, lesson: viewLesson, lword: viewLWord, aaword: viewAWord, aameanings: viewAMeanings, prword: viewPWord, cjword: viewCWord, qsword: viewQWord, drword: viewDWord }[view]());
   }
 
   let toastTimer;
@@ -614,9 +614,59 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
-  /* ---------------- Home ---------------- */
+  /* ================= Lessons ================= */
+  const LESSONS = window.LESSONS || [];
+  const LBY = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+  const KEY_L = 'apprenez.lessons.v1';
+  // done: id → when; last: { id, step }; score: id → { c, n }; open: level → folded open; added: what completed lessons put in the drills
+  const LS = Object.assign({ done: {}, last: null, score: {}, open: {}, eng: true, added: { nd: [], aa: [], v: [] } }, load(KEY_L, {}));
+  LS.added = Object.assign({ nd: [], aa: [], v: [] }, LS.added);
+  const saveLS = () => save(KEY_L, LS);
+  const LV_TITLE = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper intermediate', C1: 'Advanced', C2: 'Proficient' };
+  const lessonsOf = lv => LESSONS.filter(l => l.level === lv);
+  const lessonNo = l => lessonsOf(l.level).indexOf(l) + 1;
+  const nextLesson = l => LESSONS[LESSONS.indexOf(l) + 1] || null;
+  const L_TYPE = { lesson: 'Lesson', review: 'Review', conversation: 'Conversation' };
+  // the ids a module's From Lessons group holds
+  const lessonIds = m => (m === 'nd' ? LS.added.nd : m === 'aa' ? LS.added.aa : m === 'vb' || m === 'vp' ? [...new Set(LS.added.v.map(x => x.split('|')[0]))] : []);
+  function completeLesson(l) {
+    if (!LS.done[l.id]) LS.done[l.id] = Date.now();
+    const a = l.adds || {};
+    ['nd', 'aa', 'v'].forEach(k => (a[k] || []).forEach(x => { if (!LS.added[k].includes(x)) LS.added[k].push(x); }));
+    saveLS();
+  }
+  // where Continue goes: the lesson you were on, or the one after it once it's done
+  function continueTarget() {
+    const last = LS.last && LBY[LS.last.id];
+    if (!last) return null;
+    if (!LS.done[last.id]) return { l: last, step: LS.last.step || 'learn' };
+    // the next lesson not done yet: after the last one, or else the first in the list
+    const after = LESSONS.slice(LESSONS.indexOf(last) + 1).find(l => !LS.done[l.id]) || LESSONS.find(l => !LS.done[l.id]);
+    return after ? { l: after, step: 'learn', next: true } : null;
+  }
+
+  // the sounds the pronunciation lessons teach; say: what the voice reads for the sound on its own
+  const SOUNDS = {
+    a: { ipa: '[a]', say: 'a', ex: 'papa' }, i: { ipa: '[i]', say: 'i', ex: 'le lit' }, y: { ipa: '[y]', say: 'u', ex: 'la rue' },
+    u: { ipa: '[u]', say: 'ou', ex: 'la roue' }, e: { ipa: '[e]', say: 'é', ex: 'le bébé' },
+  };
+  // {x}: silent letters, [x]: the sound being taught
+  const mk = s => esc(s).replace(/\{([^}]*)\}/g, '<span class="sil">$1</span>').replace(/\[([^\]]*)\]/g, '<mark class="snd">$1</mark>');
+  const plain = s => String(s).replace(/[{}[\]]/g, '');
+  const sayMk = s => `<span class="say" data-say="${esc(plain(s))}">${mk(s)}</span>`;
+  const LI = {
+    book: svg('<path d="M2.5 5.5h6a3.5 3.5 0 0 1 3.5 3.5v11a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 5.5h-6A3.5 3.5 0 0 0 12 9v11a2.5 2.5 0 0 1 2.5-2.5h7z"/>'),
+    drills: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+    down: svg('<path d="M6 9l6 6 6-6"/>'),
+    tick: svg('<path d="M6 12.5l4 4 8-9"/>', 'stroke-width="2.4"'),
+    unmark: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.6 2.6L16 9.5"/>'),
+  };
+
+  /* ---------- Home: two folders ---------- */
   function viewHome() {
-    const n = V.VERBS.length.toLocaleString('en-US');
+    const c = continueTarget();
+    const total = LESSONS.length, done = LESSONS.filter(l => LS.done[l.id]).length;
+    const STEP_NAME = { learn: 'Learn', practice: 'Practice', quiz: 'Quiz', words: 'Words' };
     const node = el(`
       <main class="screen home">
         <header class="home-head">
@@ -626,81 +676,20 @@
           <div class="rule"></div>
         </header>
         ${backupReminder()}
+        ${c ? `<button class="resume" data-act="resume"><span class="r-eyebrow">${c.next ? 'Up next' : 'Continue where you left off'}</span>
+          <span class="r-title" lang="fr">${esc(c.l.title)}</span>
+          <span class="r-sub">${c.l.level} · ${L_TYPE[c.l.type]} ${lessonNo(c.l)}${c.next ? '' : ' · ' + STEP_NAME[c.step]}</span><span class="r-chev">${ICON.chev}</span></button>` : ''}
         <ul class="modules">
-          <li>
-            <button class="module" data-go="quiz" data-mod="vb">
-              <span class="m-icon">${ICON.mVb}</span>
-              <span class="m-text"><span class="m-title">Verbs</span><span class="m-sub">every form of a tense at once</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="vp">
-              <span class="m-icon">${ICON.mVp}</span>
-              <span class="m-text"><span class="m-title">Verbs &amp; Pronouns</span><span class="m-sub">${n} verbs · ${V.TENSES.length} tenses</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="nd">
-              <span class="m-icon">${ICON.mNd}</span>
-              <span class="m-text"><span class="m-title">Nouns &amp; Determiners</span><span class="m-sub">${fmtNum(N.NOUNS.length)} nouns · 5 kinds of determiner</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="aa">
-              <span class="m-icon">${ICON.mAa}</span>
-              <span class="m-text"><span class="m-title">Adjectives &amp; Adverbs</span><span class="m-sub">${fmtNum(A.WORDS.length)} words · agreement and position</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="pr">
-              <span class="m-icon">${ICON.mPr}</span>
-              <span class="m-text"><span class="m-title">Prepositions</span><span class="m-sub">à, de, en and ${P.WORDS.length - 3} more · verbs and adjectives + à / de</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="cj">
-              <span class="m-icon">${ICON.mCj}</span>
-              <span class="m-text"><span class="m-title">Conjunctions</span><span class="m-sub">${CJ.WORDS.filter(x => x.kind === 'c').length} conjunctions · moods · Join the Sentences</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="qs">
-              <span class="m-icon">${ICON.mQs}</span>
-              <span class="m-text"><span class="m-title">Questions</span><span class="m-sub">intonation, est-ce que, inversion · question words</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="ng">
-              <span class="m-icon">${ICON.mNg}</span>
-              <span class="m-text"><span class="m-title">Negation</span><span class="m-sub">not, never, nothing, nobody · word order</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="rl">
-              <span class="m-icon">${ICON.mRl}</span>
-              <span class="m-text"><span class="m-title">Relative Pronouns</span><span class="m-sub">who, that, where, whose · Join the Sentences</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
-          <li>
-            <button class="module" data-go="quiz" data-mod="cp">
-              <span class="m-icon">${ICON.mCp}</span>
-              <span class="m-text"><span class="m-title">Comparisons</span><span class="m-sub">more, less, as … as · the most · better</span></span>
-              <span class="m-chev">${ICON.chev}</span>
-            </button>
-          </li>
+          <li><button class="module" data-act="lessons"><span class="m-icon">${LI.book}</span>
+            <span class="m-text"><span class="m-title">Lessons</span><span class="m-sub">short lessons by level · ${done} of ${total} done</span></span><span class="m-chev">${ICON.chev}</span></button></li>
+          <li><button class="module" data-act="drills"><span class="m-icon">${LI.drills}</span>
+            <span class="m-text"><span class="m-title">Drills</span><span class="m-sub">10 modules of practice questions</span></span><span class="m-chev">${ICON.chev}</span></button></li>
         </ul>
       </main>`);
-    $$('[data-mod]', node).forEach(b => b.onclick = () => { setModule(b.dataset.mod); go('quiz'); });
     $('[data-act="appsettings"]', node).onclick = () => go('appsettings');
+    $('[data-act="lessons"]', node).onclick = () => go('lessons');
+    $('[data-act="drills"]', node).onclick = () => go('drills');
+    if (c) $('[data-act="resume"]', node).onclick = () => openLesson(c.l.id, c.step);
     const bn = $('[data-act="bk-now"]', node);
     if (bn) {
       bn.onclick = saveBackup;
@@ -709,6 +698,354 @@
     return node;
   }
 
+  /* ---------- Lessons list ---------- */
+  let lessonsEdit = false;
+  function viewLessons() {
+    const c = continueTarget(), cur = c && c.l.id;
+    const levels = LV_LIST.filter(lv => lessonsOf(lv).length);
+    const isOpen = lv => (lv in LS.open ? LS.open[lv] : c ? c.l.level === lv : lv === levels[0]);
+    const row = (l, i) => {
+      const done = !!LS.done[l.id];
+      const right = lessonsEdit ? (done ? `<span class="ls-unmark">Mark as not done</span>` : '')
+        : done ? `<span class="ls-done" aria-label="Completed">${LI.tick}</span>` : l.id === cur ? '<span class="ls-cont">Continue</span>' : '';
+      return `<li><button class="ls-row${l.id === cur && !lessonsEdit ? ' cur' : ''}${done ? ' done' : ''}${l.type !== 'lesson' ? ' ' + l.type : ''}" data-l="${l.id}"${lessonsEdit && !done ? ' disabled' : ''}>
+        <span class="ls-n">${i + 1}</span><span class="ls-t"><span class="ls-fr" lang="fr">${esc(l.title)}</span><span class="ls-en">${l.type !== 'lesson' ? `<b>${L_TYPE[l.type]}</b> · ` : ''}${esc(l.sub)}</span></span>${right}</button></li>`;
+    };
+    const level = lv => {
+      const ls = lessonsOf(lv), done = ls.filter(l => LS.done[l.id]).length;
+      return `<section class="lv${isOpen(lv) ? ' open' : ''}" data-lv="${lv}"><button class="lv-h" aria-expanded="${isOpen(lv)}"><span class="lvl lvl-${lv}">${lv}</span><span class="lv-name">${LV_TITLE[lv]}</span>
+        <span class="lv-count">${done} of ${ls.length}</span><span class="lv-chev">${LI.down}</span></button>
+        <div class="lv-bar"><div style="width:${Math.round(100 * done / ls.length)}%"></div></div>
+        <ul class="ls-list">${ls.map(row).join('')}</ul></section>`;
+    };
+    const node = el(`
+      <main class="screen page lessons-page">
+        <header class="bar">
+          <button class="icon back-text" data-act="back" aria-label="Back to home">${ICON.back}<span>Home</span></button>
+          <div class="bar-title">Lessons</div>
+          <div class="bar-right">${lessonsEdit ? '<button class="ls-edit-done" data-act="edit">Done</button>' : `<button class="icon" data-act="edit" aria-label="Mark lessons as not done">${LI.unmark}</button>`}</div>
+        </header>
+        <div class="content ls-page">
+          ${lessonsEdit ? '<p class="ls-hint">Tap a completed lesson to mark it as not done. Its words stay in the drills.</p>' : ''}
+          ${levels.map(level).join('')}
+          <p class="ls-more">More lessons will appear here as they’re written.</p>
+        </div>
+      </main>`);
+    $('[data-act="back"]', node).onclick = () => { lessonsEdit = false; go('home'); };
+    $('[data-act="edit"]', node).onclick = () => { lessonsEdit = !lessonsEdit; render(); };
+    $$('.lv-h', node).forEach(b => b.onclick = () => { const lv = b.closest('.lv').dataset.lv; LS.open[lv] = !isOpen(lv); saveLS(); render(); });
+    $$('.ls-row', node).forEach(b => b.onclick = () => {
+      const id = b.dataset.l;
+      if (lessonsEdit) { if (LS.done[id]) { delete LS.done[id]; saveLS(); toast('Marked as not done'); render(); } return; }
+      openLesson(id, c && c.l.id === id && !c.next ? c.step : 'learn');
+    });
+    return node;
+  }
+
+  /* ---------- Drills: the ten modules ---------- */
+  function viewDrills() {
+    const n = V.VERBS.length.toLocaleString('en-US');
+    const m = (id, icon, title, sub) => `<li><button class="module" data-mod="${id}"><span class="m-icon">${icon}</span>
+      <span class="m-text"><span class="m-title">${title}</span><span class="m-sub">${sub}</span></span><span class="m-chev">${ICON.chev}</span></button></li>`;
+    const node = el(`
+      <main class="screen page drills-page">
+        <header class="bar">
+          <button class="icon back-text" data-act="back" aria-label="Back to home">${ICON.back}<span>Home</span></button>
+          <div class="bar-title">Drills</div><div class="bar-right"></div>
+        </header>
+        <div class="content"><ul class="modules">
+          ${m('vb', ICON.mVb, 'Verbs', 'every form of a tense at once')}
+          ${m('vp', ICON.mVp, 'Verbs &amp; Pronouns', `${n} verbs · ${V.TENSES.length} tenses`)}
+          ${m('nd', ICON.mNd, 'Nouns &amp; Determiners', `${fmtNum(N.NOUNS.length)} nouns · 5 kinds of determiner`)}
+          ${m('aa', ICON.mAa, 'Adjectives &amp; Adverbs', `${fmtNum(A.WORDS.length)} words · agreement and position`)}
+          ${m('pr', ICON.mPr, 'Prepositions', `à, de, en and ${P.WORDS.length - 3} more · verbs and adjectives + à / de`)}
+          ${m('cj', ICON.mCj, 'Conjunctions', `${CJ.WORDS.filter(x => x.kind === 'c').length} conjunctions · moods · Join the Sentences`)}
+          ${m('qs', ICON.mQs, 'Questions', 'intonation, est-ce que, inversion · question words')}
+          ${m('ng', ICON.mNg, 'Negation', 'not, never, nothing, nobody · word order')}
+          ${m('rl', ICON.mRl, 'Relative Pronouns', 'who, that, where, whose · Join the Sentences')}
+          ${m('cp', ICON.mCp, 'Comparisons', 'more, less, as … as · the most · better')}
+        </ul></div>
+      </main>`);
+    $('[data-act="back"]', node).onclick = () => go('home');
+    $$('[data-mod]', node).forEach(b => b.onclick = () => { setModule(b.dataset.mod); go('quiz'); });
+    return node;
+  }
+
+  /* ---------- A lesson: Learn, Practice, Quiz, Words ---------- */
+  const STEP_LABEL = { learn: 'Learn', practice: 'Practice', quiz: 'Quiz', words: 'Words' };
+  const stepsOf = l => ['learn', 'practice', 'quiz', 'words'].filter(s => (s === 'learn' ? l.learn : s === 'practice' ? l.passage || (l.practice || []).length : s === 'quiz' ? (l.quiz || []).length : (l.words || []).length));
+  let LZ = null; // { id, step, max, pi, qi, qres }
+  function openLesson(id, step) {
+    const l = LBY[id]; if (!l) return;
+    const steps = stepsOf(l);
+    if (!steps.includes(step)) step = steps[0];
+    // a lesson you've done can be revisited step by step; one you're on can go back to any step you've reached
+    const max = LS.done[id] ? steps.length - 1 : Math.max(steps.indexOf(step), LZ && LZ.id === id ? LZ.max : 0);
+    LZ = { id, step, max, pi: 0, qi: 0, qres: [] };
+    LS.last = { id, step }; saveLS();
+    go('lesson');
+  }
+  function lessonStep(step) {
+    const l = LBY[LZ.id], steps = stepsOf(l);
+    LZ.step = step; LZ.max = Math.max(LZ.max, steps.indexOf(step));
+    if (step === 'quiz') { LZ.qi = 0; LZ.qres = []; }
+    if (step === 'practice') LZ.pi = 0;
+    // reaching the end completes the lesson, whatever the score
+    if (steps.indexOf(step) === steps.length - 1 && (step === 'words' || !LS.done[l.id])) completeLesson(l);
+    LS.last = { id: l.id, step }; saveLS();
+    render(); window.scrollTo(0, 0);
+  }
+  function learnBlocks(blocks) {
+    return '<div class="gd-use l-learn">' + blocks.map(b => {
+      if (typeof b === 'string') return `<p>${esc(b)}</p>`;
+      if (b.ex) return `<p class="gd-form-ex"><span class="fr" lang="fr">${sayMk(b.ex[0])}</span><span class="en">${esc(b.ex[1])}</span></p>`;
+      if (b.words) return `<p class="l-words" lang="fr">${b.words.map(sayMk).join('')}</p>`;
+      if (b.table) { const [head, ...rows] = b.table; return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => (k ? `<td>${/[[{ ]/.test(c) && !/^\[[a-z]\]$/.test(c) ? sayMk(c) : mk(c)}</td>` : `<th>${mk(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`; }
+      return '';
+    }).join('') + '</div>';
+  }
+  function viewLesson() {
+    const l = LBY[LZ.id], steps = stepsOf(l), si = steps.indexOf(LZ.step);
+    const node = el(`
+      <main class="screen page lesson">
+        <header class="bar">
+          <button class="icon back-text" data-act="back" aria-label="Back to lessons">${ICON.back}<span>Lessons</span></button>
+          <div class="bar-title">${l.level} · ${L_TYPE[l.type]} ${lessonNo(l)}</div><div class="bar-right"></div>
+        </header>
+        <nav class="steps">${steps.map((s, i) => `<button class="st${i === si ? ' on' : ''}${i < si || (LS.done[l.id] && i !== si) ? ' ok' : ''}" data-step="${s}"${i > LZ.max ? ' disabled' : ''}><i></i>${STEP_LABEL[s]}</button>`).join('')}</nav>
+        <div class="content l-body"></div>
+        <div class="l-foot"></div>
+      </main>`);
+    $('[data-act="back"]', node).onclick = () => go('lessons');
+    $$('.st', node).forEach(b => b.onclick = () => { if (!b.disabled && b.dataset.step !== LZ.step) lessonStep(b.dataset.step); });
+    const body = $('.l-body', node), foot = $('.l-foot', node);
+    const nextStep = steps[si + 1];
+    const footBtn = (label, fn) => { foot.innerHTML = `<button class="btn primary">${label}</button>`; foot.firstChild.onclick = fn; };
+    if (LZ.step === 'learn') {
+      body.innerHTML = `<p class="l-theme"><span class="lvl lvl-${l.level}">${l.level}</span> ${esc(l.theme || '')}</p>
+        <h1 class="l-title" lang="fr">${mk(l.title)}</h1><p class="l-sub">${esc(l.sub)}</p><div class="q-rule"></div>
+        ${tapHint('example')}${learnBlocks(l.learn)}`;
+      footBtn(nextStep ? STEP_LABEL[nextStep] : 'Done', () => (nextStep ? lessonStep(nextStep) : go('lessons')));
+    } else if (LZ.step === 'practice') {
+      const P = l.passage;
+      body.innerHTML = `${P ? `<p class="l-label">Read and listen</p>
+        <h2 class="ps-title" lang="fr">${esc(P.title)} ${spkBtn(P.lines.map(x => plain(x[0])).join(' '))}</h2>
+        <div class="ps-tools"><span class="tap-hint">${tapWord()} a sentence to hear it.</span><label class="eng-sw"><input type="checkbox"${LS.eng ? ' checked' : ''}><span></span>English</label></div>
+        <div class="ps${LS.eng ? '' : ' no-en'}">${P.lines.map(([fr, en]) => `<p class="ps-s say" data-say="${esc(plain(fr))}"><span class="ps-fr" lang="fr">${mk(fr)}</span><span class="ps-en">${esc(en)}</span></p>`).join('')}</div>` : ''}
+        ${(l.practice || []).length ? `<p class="l-label">Try it <span class="l-free">no score</span><span class="l-count"></span></p><div class="try"></div>` : ''}`;
+      const sw = $('.eng-sw input', body);
+      if (sw) sw.onchange = () => { LS.eng = sw.checked; saveLS(); $('.ps', body).classList.toggle('no-en', !sw.checked); };
+      const host = $('.try', body), items = l.practice || [];
+      const showItem = () => {
+        if (!host) return;
+        if (LZ.pi >= items.length) {
+          $('.l-count', body).textContent = '';
+          host.innerHTML = `<p class="try-end">That’s all the practice. Start the quiz when you’re ready.</p><button class="link-btn" data-act="again">Practise again</button>`;
+          $('[data-act="again"]', host).onclick = () => { LZ.pi = 0; showItem(); };
+          return;
+        }
+        $('.l-count', body).textContent = `${LZ.pi + 1} of ${items.length}`;
+        exRender(host, items[LZ.pi], { scored: false, next: () => { LZ.pi++; showItem(); }, nextLabel: LZ.pi + 1 < items.length ? 'Next' : 'Finish' });
+      };
+      showItem();
+      footBtn(nextStep === 'quiz' ? 'Start the quiz' : nextStep ? STEP_LABEL[nextStep] : 'Done', () => (nextStep ? lessonStep(nextStep) : go('lessons')));
+    } else if (LZ.step === 'quiz') {
+      const items = l.quiz;
+      foot.remove();
+      const showQ = () => {
+        if (LZ.qi >= items.length) {
+          const c = LZ.qres.filter(Boolean).length;
+          LS.score[l.id] = { c, n: items.length, at: Date.now() }; saveLS();
+          return nextStep ? lessonStep(nextStep) : (completeLesson(l), go('lessons'));
+        }
+        const it = items[LZ.qi];
+        body.innerHTML = `<div class="pbar l-pbar"><div style="width:${(100 * LZ.qi) / items.length}%"></div></div>
+          <div class="q-meta">Question ${LZ.qi + 1} of ${items.length}<span class="dot">·</span>${EX_NAME[it.t]}</div><div class="l-q"></div>`;
+        exRender($('.l-q', body), it, { scored: true, next: ok => { LZ.qres.push(ok); LZ.qi++; showQ(); window.scrollTo(0, 0); }, nextLabel: LZ.qi + 1 < items.length ? 'Next' : 'See the results' });
+      };
+      showQ();
+    } else {
+      const sc = LS.score[l.id];
+      body.innerHTML = `<div class="l-done"><span class="ls-done big">${LI.tick}</span><div><p class="l-done-t">Lesson complete</p>
+          ${sc ? `<p class="l-done-s">Quiz: ${sc.c} of ${sc.n} correct</p>` : ''}</div></div>
+        <p class="l-label">New words in this lesson</p><p class="tap-hint">${tapWord()} a word to see its page, or the speaker to hear it.</p>
+        <ul class="wd">${l.words.map((w, i) => `<li><button class="wd-row" data-w="${i}"><span class="wd-w" lang="fr">${esc(w.w)}</span><span class="wd-en">${esc(w.en)}</span><span class="m-chev">${ICON.chev}</span></button>${spkBtn(w.w, 'wd-spk')}</li>`).join('')}</ul>
+        ${l.adds && Object.values(l.adds).some(a => a.length) ? `<p class="l-note">These words are now in <b>From Lessons</b> in the ${[l.adds.nd && l.adds.nd.length && 'Nouns &amp; Determiners', l.adds.aa && l.adds.aa.length && 'Adjectives &amp; Adverbs', l.adds.v && l.adds.v.length && 'Verbs'].filter(Boolean).join(' and ')} drills.</p>` : ''}`;
+      $$('.wd-row', body).forEach(b => b.onclick = () => openLessonWord(l.id, +b.dataset.w));
+      const nx = nextLesson(l);
+      foot.innerHTML = `${nx ? `<button class="btn primary" data-act="next">Next:&nbsp;<span lang="fr">${esc(nx.title)}</span></button>` : ''}<button class="btn ghost-btn" data-act="list">Back to lessons</button>`;
+      if (nx) $('[data-act="next"]', foot).onclick = () => openLesson(nx.id, 'learn');
+      $('[data-act="list"]', foot).onclick = () => go('lessons');
+    }
+    return node;
+  }
+
+  /* ---------- A lesson's word: its drill page, or a simple page of its own ---------- */
+  let lwordRef = null;
+  function openLessonWord(lid, i) {
+    const w = LBY[lid].words[i];
+    if (w.nd && N.BY_ID[w.nd]) { setModule('nd'); nounId = w.nd; nounFrom = 'lesson'; go('noun'); return; }
+    lwordRef = { lid, i }; go('lword');
+  }
+  function viewLWord() {
+    const l = LBY[lwordRef.lid], w = l.words[lwordRef.i];
+    const node = el(`
+      <div class="screen page verb-page">
+        <header class="bar">
+          <button class="icon back-text" data-act="back" aria-label="Back to the lesson">${ICON.back}<span>Lesson</span></button>
+          <div class="bar-title"></div><div class="bar-right"></div>
+        </header>
+        <div class="content">
+          <h1 class="verb-title" lang="fr">${sayIt(esc(w.w), w.w)}${spkBtn(w.w)}</h1>
+          <p class="verb-sub">${esc(w.en)}</p>
+          ${w.ex ? `<ul class="gd-ex"><li><span class="fr" lang="fr">${sayIt(esc(w.ex[0]), w.ex[0])}</span><span class="en">${esc(w.ex[1])}</span></li></ul>` : ''}
+          <h3 class="pg-h">From the lessons</h3>
+          <p class="pg-p"><a href="#" class="lk-lesson" lang="fr">${esc(l.title)}</a> · ${l.level} ${L_TYPE[l.type]} ${lessonNo(l)}</p>
+        </div>
+      </div>`);
+    $('[data-act="back"]', node).onclick = () => go('lesson');
+    $('.lk-lesson', node).onclick = e => { e.preventDefault(); go('lesson'); };
+    return node;
+  }
+
+  /* ---------- Exercises ---------- */
+  const EX_NAME = { listen: 'Listen and choose', same: 'Same or different?', sound: 'Select the sound', silent: 'Tap the silent letters', find: 'Find the sound', dict: 'Dictation', mc: 'Multiple choice' };
+  const bigSpk = (text, label = 'Listen') => `<button type="button" class="big-spk" data-say="${esc(text)}" aria-label="Play audio">${ICON.spk}<span>${label}</span></button>`;
+  const soundBtn = k => `<button type="button" class="snd-spk" data-snd="${k}" aria-label="Hear the sound ${SOUNDS[k].ipa}">${ICON.spk}<span class="snd-ipa">${SOUNDS[k].ipa}</span><span class="snd-ex" lang="fr">as in ${esc(SOUNDS[k].ex)}</span></button>`;
+  const playSound = k => Speech.say([[SOUNDS[k].say], [SOUNDS[k].ex]]);
+  // scored: one try (quiz); otherwise try again until right, or show the answer (practice). next(ok) moves on.
+  function exRender(host, it, o) {
+    const fn = EX[it.t];
+    host.innerHTML = `<div class="ex ex-${it.t}"><div class="ex-body"></div><div class="msg"><span class="msg-main"></span><span class="msg-sub"></span></div><div class="ex-act"></div></div>`;
+    const box = $('.ex', host), msgEl = $('.msg', box), act = $('.ex-act', box);
+    let tries = 0, over = false;
+    const api = {
+      body: $('.ex-body', box), box,
+      say(main, sub = '', cls = '') { msgEl.className = 'msg show ' + cls; $('.msg-main', msgEl).textContent = main; $('.msg-sub', msgEl).innerHTML = sub; },
+      // the answer is settled: show why, then Next
+      finish(ok, main) {
+        if (over) return; over = true;
+        api.say(main || (ok ? pick(['Correct!', 'Yes!', 'That’s right.']) : 'Not quite.'), it.why ? esc(it.why) : '', ok ? 'good' : 'bad');
+        act.innerHTML = `<button class="btn primary">${o.nextLabel || 'Next'}</button>`;
+        act.firstChild.onclick = () => o.next(ok && tries <= 1);
+        box.classList.add('over');
+      },
+      // a wrong try: in the quiz that settles it; in practice, try again
+      wrong(reveal) {
+        tries++;
+        if (o.scored) { reveal(); api.finish(false); return; }
+        api.say('Not quite. Try again!', '<a href="#" class="show-ans">Show the answer</a>', 'bad');
+        $('.show-ans', msgEl).onclick = e => { e.preventDefault(); reveal(); api.finish(false, 'Here’s the answer.'); };
+      },
+      right() { tries++; api.finish(true); },
+      get over() { return over; },
+      scored: o.scored,
+    };
+    fn(it, api, act);
+  }
+  const optMark = (b, ok) => { b.classList.add(ok ? 'right' : 'wrong'); $('.mark', b).innerHTML = ok ? ICON.check : ICON.cross; };
+  const optBtns = (opts, fr = true) => `<div class="opts">${opts.map((x, i) => `<button class="opt" data-i="${i}"${fr ? ' lang="fr"' : ''}><span class="mark"></span><span class="txt">${x}</span></button>`).join('')}</div>`;
+  function wireOpts(api, isRight, reveal) {
+    $$('.opt', api.body).forEach(b => b.onclick = () => {
+      if (api.over || b.disabled) return;
+      if (isRight(+b.dataset.i)) { optMark(b, true); $$('.opt', api.body).forEach(x => x.disabled = true); api.right(); }
+      else { optMark(b, false); b.disabled = true; api.wrong(() => { reveal(); $$('.opt', api.body).forEach(x => x.disabled = true); }); }
+    });
+  }
+  const EX = {
+    listen(it, api) {
+      api.body.innerHTML = `<p class="ex-q">Listen, then choose what you heard.</p>${bigSpk(it.say)}${optBtns(it.opts.map(esc))}`;
+      setTimeout(() => Speech.say([[it.say]]), 250);
+      wireOpts(api, i => i === it.a, () => optMark($$('.opt', api.body)[it.a], true));
+    },
+    mc(it, api) {
+      api.body.innerHTML = `<p class="ex-q">${esc(it.q).replace(/«\s*([^»]+?)\s*»/g, (m, w) => `« <span lang="fr">${w}</span> »`)}</p>${optBtns(it.opts.map(esc))}`;
+      wireOpts(api, i => i === it.a, () => optMark($$('.opt', api.body)[it.a], true));
+    },
+    sound(it, api) {
+      api.body.innerHTML = `<p class="ex-q">Which sound do the highlighted letters make?</p>
+        <p class="ex-word" lang="fr">${sayMk(it.w)} ${spkBtn(plain(it.w))}</p>
+        <div class="opts snd-opts">${it.opts.map((k, i) => `<div class="snd-row"><button class="opt" data-i="${i}"><span class="mark"></span><span class="txt">${SOUNDS[k].ipa} <small lang="fr">as in ${esc(SOUNDS[k].ex)}</small></span></button><button class="spk snd-play" data-k="${k}" aria-label="Hear ${SOUNDS[k].ipa}">${ICON.spk}</button></div>`).join('')}</div>`;
+      $$('.snd-play', api.body).forEach(b => b.onclick = e => { e.stopPropagation(); playSound(b.dataset.k); });
+      wireOpts(api, i => it.opts[i] === it.a, () => optMark($$('.opt', api.body)[it.opts.indexOf(it.a)], true));
+    },
+    same(it, api) {
+      api.body.innerHTML = `<p class="ex-q">Listen to both. Do they sound the same?</p>
+        <div class="pair"><button class="pair-w" data-say="${esc(it.a)}">${ICON.spk}<span lang="fr">${esc(it.a)}</span></button><button class="pair-w" data-say="${esc(it.b)}">${ICON.spk}<span lang="fr">${esc(it.b)}</span></button></div>
+        ${optBtns(['Same', 'Different'], false)}`;
+      setTimeout(() => Speech.say([[it.a], [it.b]]), 250);
+      // one choice, then the reason, whichever way it went; the words can still be played
+      $$('.opt', api.body).forEach(b => b.onclick = () => {
+        if (api.over) return;
+        const ok = (+b.dataset.i === 0) === !!it.same;
+        optMark(b, ok);
+        if (!ok) optMark($$('.opt', api.body)[it.same ? 0 : 1], true);
+        $$('.opt', api.body).forEach(x => x.disabled = true);
+        api.finish(ok, ok ? (it.same ? 'Yes, they sound the same.' : 'Yes, they sound different.') : (it.same ? 'They actually sound the same.' : 'They actually sound different.'));
+      });
+    },
+    silent(it, api, act) {
+      // letters you can tap; spaces and apostrophes can't be
+      const letters = [];
+      let silentMode = false;
+      for (const ch of it.w) { if (ch === '{') { silentMode = true; continue; } if (ch === '}') { silentMode = false; continue; } letters.push({ ch, s: silentMode }); }
+      const word = plain(it.w);
+      api.body.innerHTML = `<p class="ex-q">Tap every letter you don’t hear, then check.</p>
+        <p class="ex-letters" lang="fr">${letters.map((x, i) => (/[\s’']/.test(x.ch) ? `<span class="gap">${x.ch === ' ' ? '&nbsp;' : x.ch}</span>` : `<button class="lt" data-i="${i}">${esc(x.ch)}</button>`)).join('')}</p>
+        <p class="ex-center">${spkBtn(word)}</p>`;
+      act.innerHTML = '<button class="btn primary">Check</button>';
+      $$('.lt', api.body).forEach(b => b.onclick = () => { if (!api.over) { b.classList.toggle('sel'); b.classList.remove('bad'); } });
+      const reveal = () => $$('.lt', api.body).forEach(b => { const s = letters[+b.dataset.i].s; b.classList.toggle('sil-ok', s); if (b.classList.contains('sel') && !s) b.classList.add('bad'); });
+      act.firstChild.onclick = () => {
+        if (api.over) return;
+        const ok = $$('.lt', api.body).every(b => b.classList.contains('sel') === letters[+b.dataset.i].s);
+        if (!$$('.lt.sel', api.body).length) return api.say('Tap the letters you don’t hear first.', '', 'warn');
+        if (ok) { reveal(); act.innerHTML = ''; api.right(); } else api.wrong(() => { reveal(); act.innerHTML = ''; });
+      };
+    },
+    find(it, api) {
+      const toks = it.s.split(' ').map(t => { const m = t.match(/^\[(.+)\]([.,!?…;:]*)$/); return m ? { w: m[1], p: m[2], ok: true } : { w: t, p: '', ok: false }; });
+      const want = toks.filter(t => t.ok).length;
+      api.body.innerHTML = `<p class="ex-q">Tap every word with this sound:</p>
+        <p class="ex-center">${soundBtn(it.snd)}</p>
+        <p class="ex-sent" lang="fr">${toks.map((t, i) => `<button class="tok" data-i="${i}">${esc(t.w)}</button>${esc(t.p)}`).join(' ')} ${spkBtn(plain(it.s))}</p>`;
+      $('.snd-spk', api.body).onclick = () => playSound(it.snd);
+      let found = 0;
+      $$('.tok', api.body).forEach(b => b.onclick = () => {
+        if (api.over || b.classList.contains('good')) return;
+        const t = toks[+b.dataset.i];
+        Speech.say([[t.w]]);
+        if (t.ok) { b.classList.add('good'); if (++found === want) api.right(); else api.say(`${found} of ${want} found`, '', 'good'); }
+        else {
+          // a wrong word shows all the right ones, and the exercise is over
+          b.classList.add('bad');
+          $$('.tok', api.body).forEach(x => { if (toks[+x.dataset.i].ok && !x.classList.contains('good')) x.classList.add('missed'); });
+          api.finish(false, 'Not that one.');
+        }
+      });
+    },
+    dict(it, api, act) {
+      api.body.innerHTML = `<p class="ex-q">Listen, then type what you hear.</p>${bigSpk(it.say)}
+        <div class="field"><input type="text" lang="fr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type it in French"></div>
+        <div class="accents">${['à', 'â', 'é', 'è', 'ê', 'î', 'ô', 'ù', 'û', 'ç', '’'].map(c => `<button type="button" class="key acc">${c}</button>`).join('')}</div>`;
+      setTimeout(() => Speech.say([[it.say]]), 250);
+      const inp = $('input', api.body);
+      $$('.acc', api.body).forEach(b => b.onclick = () => { const s = inp.selectionStart || inp.value.length; inp.value = inp.value.slice(0, s) + b.textContent + inp.value.slice(inp.selectionEnd || s); inp.focus(); inp.setSelectionRange(s + 1, s + 1); });
+      act.innerHTML = '<button class="btn primary">Check</button>';
+      const check = () => {
+        if (api.over) return;
+        const r = V.check(inp.value, { acceptBlank: it.acc, acceptFull: it.acc }, 'fr');
+        if (r === 'empty') return;
+        const reveal = () => { inp.value = it.acc[0]; inp.classList.add('fixed'); act.innerHTML = ''; };
+        if (r === 'correct') { inp.classList.add('good'); act.innerHTML = ''; api.right(); }
+        else { inp.classList.add('bad'); if (r === 'accent' && !api.scored) api.say('Almost: check the accents.', '', 'warn'); else api.wrong(reveal); }
+      };
+      act.firstChild.onclick = check;
+      inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+      inp.oninput = () => inp.classList.remove('bad');
+    },
+  };
+
   /* ---------------- Quiz ---------------- */
   function viewQuiz() {
     const q = quiz.qs[quiz.i];
@@ -716,7 +1053,7 @@
     const node = el(`
       <div class="screen quiz">
         <header class="bar">
-          <button class="icon" data-act="home" aria-label="Back to home">${ICON.back}</button>
+          <button class="icon" data-act="home" aria-label="Back to Drills">${ICON.back}</button>
           <div class="bar-title">${esc(MOD_SHORT[mod])}</div>
           <div class="bar-right">
             <button class="icon star" data-act="star" aria-label="Add verb to Custom list" ${showQ ? '' : 'disabled'}>${ICON.star}</button>
@@ -729,7 +1066,7 @@
         <section class="q-area"></section>
         <section class="a-area"></section>
       </div>`);
-    $('[data-act="home"]', node).onclick = () => go('home');
+    $('[data-act="home"]', node).onclick = () => go('drills');
     $('[data-act="progress"]', node).onclick = () => go('progress');
     $('[data-act="guide"]', node).onclick = () => openGuide();
     $('[data-act="settings"]', node).onclick = () => go('settings');
@@ -1004,7 +1341,7 @@
     aa.innerHTML = `
       <div class="a-inner summary">
         <div class="row">
-          <button class="btn" data-act="home">Home</button>
+          <button class="btn" data-act="home">Drills</button>
           <button class="btn primary" data-act="again">New quiz</button>
         </div>
         <ul class="results">
@@ -1012,7 +1349,7 @@
             <span class="r-text"><span lang="fr">${esc(r.q.ans.full)}</span><small>${r.q.nd ? esc(r.q.english) + ' · ' + esc(r.q.label) : r.q.slots ? `${esc(V.TENSE_LABEL[r.q.tense])} · ${r.n} of ${r.q.slots.length} forms` : `${esc(r.q.verb.id)}${r.q.inner ? ' + ' + esc(r.q.inner.id) : ''} · ${esc(V.TENSE_LABEL[r.q.tense])}`}</small></span></li>`).join('')}
         </ul>
       </div>`;
-    $('[data-act="home"]', aa).onclick = () => go('home');
+    $('[data-act="home"]', aa).onclick = () => go('drills');
     $('[data-act="again"]', aa).onclick = () => { newQuiz(); render(); };
   }
 
@@ -1112,7 +1449,7 @@
   function buildVPool() {
     const T = selTenses(), src = settings.sources;
     const ids = new Set();
-    ['common', 'g1', 'g2', 'g3', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
+    ['lessons', 'common', 'g1', 'g2', 'g3', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
     const verbs = [...ids];
     const pairs = [];
     const add = (id, tense) => { if (V.BY_ID[id]) pairs.push({ id, tense }); };
@@ -1407,7 +1744,7 @@
   /* ================= Nouns & Determiners ================= */
   function buildNPool() {
     const src = settings.sources, ids = new Set();
-    ['common', 'g1', 'g2', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
+    ['lessons', 'common', 'g1', 'g2', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
     if (src.custom) data.custom.forEach(id => { if (N.BY_ID[id]) ids.add(id); });
     const list = [...ids], extra = [];
     const formItems = keys => keys.forEach(k => { const p = N.parseKey(k); if (N.BY_ID[p.id]) extra.push({ id: p.id, v: p.v }); });
@@ -1831,7 +2168,7 @@
   const aaWordOk = x => (x.t === 'a' ? settings.answerForms.adj : settings.answerForms.adv && (x.manner || x.w.endsWith('ment') ? settings.advs.ment : settings.advs.other));
   function buildAPool() {
     const src = settings.sources, ids = new Set();
-    ['common', 'g1', 'g2', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
+    ['lessons', 'common', 'g1', 'g2', ...LV_KEYS].forEach(k => { if (src[k]) groupIds(k).forEach(id => ids.add(id)); });
     if (src.custom) data.custom.forEach(id => { if (A.BY_ID[id]) ids.add(id); });
     // conversion questions are asked about the answer word, so its partner joins the pool too
     const list = [...ids].filter(id => aaWordOk(A.BY_ID[id]) || (settings.types.conv && A.canConvert(A.BY_ID[id]))), extra = [];
@@ -2132,6 +2469,7 @@
   const fmtNum = n => n.toLocaleString('en-US');
 
   const SOURCES = {
+    lessons: { label: 'From Lessons', sub: 'verbs from the lessons you’ve completed' },
     common: { label: 'Common Verbs', sub: 'the most useful everyday verbs', action: 'Exclude' },
     g1: { label: 'First Group', sub: '-er verbs', action: 'Exclude' },
     g2: { label: 'Second Group', sub: '-ir verbs like finir', action: 'Exclude' },
@@ -2143,6 +2481,7 @@
   };
   const VB_SUB = { custom: 'verbs and tenses you starred', review: 'forms you’ve been quizzed on', incorrect: 'verbs and tenses you missed, until you get them right' };
   const ND_SOURCES = {
+    lessons: { label: 'From Lessons', sub: 'nouns from the lessons you’ve completed' },
     common: { label: 'Common Nouns', sub: 'the 500 most frequent' },
     g1: { label: 'Frequent Nouns', sub: 'ranks 501–2,000' },
     g2: { label: 'Less Common Nouns', sub: 'ranks 2,001–5,000' },
@@ -2176,6 +2515,7 @@
     incorrect: { label: 'Incorrect Answers', sub: 'sentences you missed, until you get them right' },
   });
   const AA_SOURCES = {
+    lessons: { label: 'From Lessons', sub: 'words from the lessons you’ve completed' },
     common: { label: 'Common Words', sub: 'the 500 most frequent adjectives and adverbs' },
     g1: { label: 'Frequent Words', sub: 'words 501–2,000' },
     g2: { label: 'Less Common Words', sub: 'words 2,001–5,000' },
@@ -2505,6 +2845,8 @@
       const dt = m === mod ? data : dataFor(load(KEYS[m].d, {}));
       return { name: MOD_FILE[m], text: JSON.stringify({ app: 'apprenez-le-francais', version: 2, module: m, moduleName: MOD_NAME[m], exportedAt: now.toISOString(), settings: st, data: dt }) };
     });
+    // lesson progress goes in a file of its own
+    files.push({ name: 'lessons.json', text: JSON.stringify({ app: 'apprenez-le-francais', version: 2, kind: 'lessons', exportedAt: now.toISOString(), lessons: LS }) });
     files.push({ name: 'README.txt', text: 'Apprenons le français ! backup, ' + now.toISOString().slice(0, 10) + '.\nOne file per module. Restore the whole .zip, or one module’s .json file, from Settings → Restore Backup.\n' });
     const blob = makeZip(files);
     const name = `apprenons-backup-${now.toISOString().slice(0, 10)}.zip`;
@@ -2533,16 +2875,21 @@
       const texts = u8[0] === 0x50 && u8[1] === 0x4B ? (await readZip(buf)).map(f => f.text) : [new TextDecoder().decode(u8)];
       texts.forEach(t => { try { payloads.push(JSON.parse(t)); } catch (e) { /* not JSON */ } });
     } catch (e) { payloads = []; }
+    const lessonsBk = payloads.find(b => b && b.app === 'apprenez-le-francais' && b.kind === 'lessons' && b.lessons && typeof b.lessons.done === 'object');
     payloads = payloads.filter(b => b && b.app === 'apprenez-le-francais' && b.data && typeof b.data.forms === 'object')
       .map(b => Object.assign(b, { module: KEYS[b.module] ? b.module : 'vp' })); // backups from before the Verbs module are Verbs & Pronouns
-    if (!payloads.length) { toast('That file isn’t an Apprenons backup.'); return; }
-    const when = payloads[0].exportedAt ? fmtDate(Date.parse(payloads[0].exportedAt)) : 'an unknown date';
-    const list = payloads.map(b => { const n = Object.keys(b.data.forms).length; return `${MOD_NAME[b.module]} (${fmtNum(n)} ${n === 1 ? 'form' : 'forms'} studied)`; }).join(', ');
+    if (!payloads.length && !lessonsBk) { toast('That file isn’t an Apprenons backup.'); return; }
+    const first = payloads[0] || lessonsBk;
+    const when = first.exportedAt ? fmtDate(Date.parse(first.exportedAt)) : 'an unknown date';
+    const nDone = lessonsBk ? Object.keys(lessonsBk.lessons.done).length : 0;
+    const list = payloads.map(b => { const n = Object.keys(b.data.forms).length; return `${MOD_NAME[b.module]} (${fmtNum(n)} ${n === 1 ? 'form' : 'forms'} studied)`; })
+      .concat(lessonsBk ? [`Lessons (${nDone} ${nDone === 1 ? 'lesson' : 'lessons'} done)`] : []).join(', ');
     modal({
       title: 'Restore Backup', confirm: 'Restore',
-      body: `Restore the backup from ${when}: ${list}? It replaces the progress, lists and settings of ${payloads.length > 1 ? 'those modules' : 'that module'}.`,
+      body: `Restore the backup from ${when}: ${list}? It replaces the progress, lists and settings of ${payloads.length + (lessonsBk ? 1 : 0) > 1 ? 'those parts of the app' : 'that part of the app'}.`,
       onConfirm: () => {
         payloads.forEach(b => { save(KEYS[b.module].s, settingsFor(b.module, b.settings || null)); save(KEYS[b.module].d, dataFor(b.data)); });
+        if (lessonsBk) { Object.assign(LS, { done: {}, last: null, score: {}, open: {} }, lessonsBk.lessons); LS.added = Object.assign({ nd: [], aa: [], v: [] }, LS.added); saveLS(); }
         settings = settingsFor(mod, load(KEYS[mod].s, null)); data = dataFor(load(KEYS[mod].d, {}));
         if (quiz) quiz.sig = '';
         render(); toast('Backup restored.');
@@ -2941,7 +3288,7 @@
   function viewNoun() {
     const n = N.BY_ID[nounId];
     loadNDefs();
-    const backLabel = nounFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = nounFrom === 'quiz' ? 'Quiz' : nounFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const dot = v => { const f = data.forms[N.formKey(n.id, v)]; return !f ? '' : f.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>'; };
     const cellFor = v => {
       const w = N.wordOf(n, v), alts = N.altsOf(n, v);
@@ -3714,6 +4061,7 @@
     if (!window.GUIDE || !window.GUIDE.neg) out.push('guide-neg.js');
     if (!window.GUIDE || !window.GUIDE.rel) out.push('guide-rel.js');
     if (!window.GUIDE || !window.GUIDE.comp) out.push('guide-comp.js');
+    if (!window.LESSONS) out.push('lessons-data.js');
     if (!window.Verbs) out.push('verbs.js');
     if (!window.Sentences) out.push('sentences.js');
     if (!window.GUIDE) out.push('guide.js');
