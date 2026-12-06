@@ -1,7 +1,8 @@
 /* Apprenons le français ! — lessons.
  *
  * Each lesson: id, level, type ('lesson' | 'review' | 'conversation'), theme, title (French), sub (English),
- *   learn:    the explanation, as blocks: a sentence, { ex: [fr, en] }, { table: [head, …rows] }, { words: [w, …] }
+ *   learn:    the explanation, as blocks: a sentence, { ex: [fr, en] }, { table: [head, …rows] }, { words: [w, …] },
+ *             { ipa: true } (the standard note on sound symbols)
  *   passage:  { title, lines: [[fr, en], …] }, read and heard in Practice
  *   practice: exercises with no score;  quiz: the scored exercises
  *   words:    the lesson's new words: { w, en, nd: noun id } (a Nouns & Determiners page), or { w, en, ex: [fr, en] } (a lesson page)
@@ -26,23 +27,23 @@ window.LESSONS = [
       'In French, many letters at the end of a word are written but not said.',
       { words: ['le cha{t}', 'le li{t}', 'le ri{z}', 'le ni{d}'] },
       'Most final consonants are silent: d, p, s, t, x and z.',
-      { ex: ['Le cha{t} es{t} sur le li{t}.', 'The cat is on the bed.'] },
+      { ex: ['Le cha{t} dor{t} sur le li{t}.', 'The cat is sleeping on the bed.'] },
       'A final -e is silent too, but it makes you say the consonant before it.',
       { table: [['', 'without -e', 'with -e'], ['petit / petite', 'peti{t}', 'petit{e}'], ['grand / grande', 'gran{d}', 'grand{e}']] },
       { ex: ['La port{e} es{t} petit{e}.', 'The door is small.'] },
       'The plural -s is silent, so le chat and les chats sound almost the same. Only le / les tells you it’s plural.',
       { ex: ['le cha{t}, le{s} cha{ts}', 'the cat, the cats'] },
-      'A few final consonants are often heard: c, r, f and l. You’ll meet them in “Les lettres qui changent”.',
+      'A few final consonants are often heard: c, r, f and l. You’ll meet them in “Les lettres qui changent”. A silent letter can also be heard when the next word starts with a vowel (a liaison): that comes later too.',
       { ex: ['le sac, la mer', 'the bag, the sea'] },
     ],
     passage: {
       title: 'Le chat de Paris',
       lines: [
         ['Le cha{t} dor{t} sur le li{t}.', 'The cat is sleeping on the bed.'],
-        ['Le ri{z} es{t} chau{d}.', 'The rice is hot.'],
-        ['La port{e} es{t} ouvert{e}.', 'The door is open.'],
-        ['Le ni{d} es{t} peti{t}.', 'The nest is small.'],
-        ['Pari{s} es{t} gran{d}.', 'Paris is big.'],
+        ['Je mang{e} du ri{z} chau{d}.', 'I’m eating hot rice.'],
+        ['La port{e} es{t} fermé{e}.', 'The door is closed.'],
+        ['Voilà le ni{d} du cha{t} !', 'There’s the cat’s nest!'],
+        ['J’aim{e} Pari{s}.', 'I love Paris.'],
       ],
     },
     practice: [
@@ -56,7 +57,7 @@ window.LESSONS = [
       { t: 'silent', w: 'le ni{d}' },
       { t: 'listen', say: 'petite', opts: ['petit', 'petite'], a: 1, why: 'You can hear the t, so it’s petite.' },
       { t: 'silent', w: 'la port{e}' },
-      { t: 'mc', q: 'In « les chats », which letters are silent?', opts: ['s, t and s', 'only the last s', 'none', 'ch'], a: 0, why: 'Le{s} cha{ts}: the s of les, and the t and s of chats.' },
+      { t: 'mc', q: 'In « les chats », which letters are silent?', opts: ['the s of les, and the t and s of chats', 'only the s of chats', 'none of them', 'the h of chats'], a: 0, why: 'Les chats: the s of les, and the t and s of chats. The e of les is said, like é.' },
       { t: 'listen', say: 'petit', opts: ['petit', 'petite'], a: 0, why: 'The t is silent, so it’s petit.' },
       { t: 'dict', say: 'le riz', acc: ['le riz', 'riz'] },
       { t: 'silent', w: 'le{s} tabl{es}' },
@@ -67,13 +68,14 @@ window.LESSONS = [
       { w: 'le riz', en: 'rice', nd: 'riz' },
       { w: 'la porte', en: 'door', nd: 'porte' },
       { w: 'le nid', en: 'nest', nd: 'nid' },
-      { w: 'Paris', en: 'Paris', ex: ['Paris est grand.', 'Paris is big.'] },
+      { w: 'Paris', en: 'Paris', ex: ['J’aime Paris.', 'I love Paris.'] },
     ],
     adds: { nd: ['chat', 'lit', 'riz', 'porte', 'nid'] },
   },
   {
     id: 'a1-02', level: 'A1', type: 'lesson', theme: 'Prononciation', title: 'Le son [a] : a, à, â', sub: 'The French a',
     learn: [
+      { ipa: true },
       'The French a is open and short, a little like the a in “father”, but quicker. Open your mouth wide.',
       { ex: ['p[a]p[a]', 'dad'] },
       'à and â sound exactly the same as a.',
@@ -104,7 +106,7 @@ window.LESSONS = [
       { t: 'sound', w: 'l[à]', opts: ['a', 'e', 'y'], a: 'a', why: 'à sounds the same as a.' },
       { t: 'same', a: 'la pâte', b: 'la patte', same: true, why: 'â and a sound the same: la pâte (dough) and la patte (paw) are said the same way.' },
       { t: 'dict', say: 'papa', acc: ['papa'] },
-      { t: 'mc', q: 'Which of these words has a silent letter at the end?', opts: ['le canard', 'la salade', 'papa', 'la vache'], a: 0, why: 'The d of canard is silent. In salade and vache, the final -e is silent but makes you say the consonant before it.' },
+      { t: 'mc', q: 'Which of these words ends in a consonant you don’t hear?', opts: ['le canard', 'la salade', 'papa', 'la vache'], a: 0, why: 'The d of canard is silent. Salade and vache end in a silent -e, but you hear the d and the ch before it. Papa ends in a vowel.' },
       { t: 'find', snd: 'a', s: '[Papa] [a] une [vache].' },
     ],
     words: [
@@ -120,6 +122,7 @@ window.LESSONS = [
   {
     id: 'a1-03', level: 'A1', type: 'lesson', theme: 'Prononciation', title: 'Les sons [i] et [y] : i, î, y et u, û', sub: 'The ee sound and the French u',
     learn: [
+      { ipa: true },
       'i, î and y make the sound [i], like the ee in “see”, but shorter, with no glide at the end.',
       { ex: ['le st[y]lo, l’[î]le', 'the pen, the island'] },
       'u and û make the sound [y]. English doesn’t have it: say [i], then round your lips as if to whistle, keeping your tongue where it was.',
@@ -167,6 +170,7 @@ window.LESSONS = [
   {
     id: 'a1-04', level: 'A1', type: 'lesson', theme: 'Prononciation', title: 'Le son [u] : ou, où, oû', sub: 'The oo sound',
     learn: [
+      { ipa: true },
       'The letters ou together make the sound [u], like the oo in “food”, with your lips very rounded.',
       { ex: ['la s[ou]pe, le l[ou]p', 'the soup, the wolf'] },
       'où (where) and oû sound the same: the accent doesn’t change the sound.',
@@ -199,7 +203,7 @@ window.LESSONS = [
       { t: 'sound', w: 'la r[u]e', opts: ['u', 'y', 'a'], a: 'y' },
       { t: 'same', a: 'où', b: 'ou', same: true, why: 'où (where) and ou (or) sound the same.' },
       { t: 'dict', say: 'le loup', acc: ['le loup', 'loup'] },
-      { t: 'mc', q: 'Which letter of « le loup » is silent?', opts: ['p', 'l', 'u', 'o'], a: 0 },
+      { t: 'silent', w: 'le lou{p}', why: 'The p of loup is silent. The o and u together make the sound [u], so neither is silent.' },
     ],
     words: [
       { w: 'la soupe', en: 'soup', nd: 'soupe' },
@@ -214,6 +218,7 @@ window.LESSONS = [
   {
     id: 'a1-05', level: 'A1', type: 'lesson', theme: 'Prononciation', title: 'Le son [e] : é, -er, -ez, -et', sub: 'The closed e',
     learn: [
+      { ipa: true },
       'The sound [e] is a little like the ay in “day”, but short and steady: your mouth doesn’t move while you say it.',
       { ex: ['le b[é]b[é]', 'the baby'] },
       'é always makes this sound.',
@@ -263,6 +268,7 @@ window.LESSONS = [
   {
     id: 'a1-06', level: 'A1', type: 'review', theme: 'Révision', title: 'Révision 1', sub: 'Silent letters, [a], [i], [y], [u] and [e]',
     learn: [
+      { ipa: true },
       'Final consonants and a final -e are usually silent.',
       { ex: ['le cha{t}, la port{e}', 'the cat, the door'] },
       'a, à and â all make the open [a].',

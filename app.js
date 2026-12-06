@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '33';
+  const APP_VERSION = '34';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -795,12 +795,17 @@
     LS.last = { id: l.id, step }; saveLS();
     render(); window.scrollTo(0, 0);
   }
+  // what [a], [y]… mean: shown at the top of every lesson that uses the symbols
+  const IPA_NOTE = `<div class="l-ipa"><p class="l-ipa-h">Sound symbols</p>
+    <p>A symbol in square brackets, like [a] or [u], stands for one sound, whatever letters spell it. These symbols come from the International Phonetic Alphabet (IPA), which dictionaries use to show how words are said.</p>
+    <p>They aren’t letters: [y] is the sound of the French u in <span lang="fr">${sayIt('la rue', 'la rue')}</span>, not the letter y, and [u] is the sound of ou in <span lang="fr">${sayIt('la roue', 'la roue')}</span>.</p></div>`;
   function learnBlocks(blocks) {
     return '<div class="gd-use l-learn">' + blocks.map(b => {
       if (typeof b === 'string') return `<p>${esc(b)}</p>`;
       if (b.ex) return `<p class="gd-form-ex"><span class="fr" lang="fr">${sayMk(b.ex[0])}</span><span class="en">${esc(b.ex[1])}</span></p>`;
       if (b.words) return `<p class="l-words" lang="fr">${b.words.map(sayMk).join('')}</p>`;
-      if (b.table) { const [head, ...rows] = b.table; return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => (k ? `<td>${/[[{ ]/.test(c) && !/^\[[a-z]\]$/.test(c) ? sayMk(c) : mk(c)}</td>` : `<th>${mk(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`; }
+      if (b.ipa) return IPA_NOTE;
+      if (b.table) { const [head, ...rows] = b.table; return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => (k ? `<td>${/[[{ ]/.test(c) && !/^\[[a-z]\]$/.test(c) ? sayMk(c) : mk(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`; } // row labels ([i], é…) are plain text
       return '';
     }).join('') + '</div>';
   }
@@ -823,7 +828,7 @@
     const footBtn = (label, fn) => { foot.innerHTML = `<button class="btn primary">${label}</button>`; foot.firstChild.onclick = fn; };
     if (LZ.step === 'learn') {
       body.innerHTML = `<p class="l-theme"><span class="lvl lvl-${l.level}">${l.level}</span> ${esc(l.theme || '')}</p>
-        <h1 class="l-title" lang="fr">${mk(l.title)}</h1><p class="l-sub">${esc(l.sub)}</p><div class="q-rule"></div>
+        <h1 class="l-title" lang="fr">${esc(l.title)}</h1><p class="l-sub">${esc(l.sub)}</p><div class="q-rule"></div>
         ${tapHint('example')}${learnBlocks(l.learn)}`;
       footBtn(nextStep ? STEP_LABEL[nextStep] : 'Done', () => (nextStep ? lessonStep(nextStep) : go('lessons')));
     } else if (LZ.step === 'practice') {
