@@ -62,7 +62,7 @@ Always open the app from the Home Screen icon.
 ## Updating
 **On iPhone:** there’s nothing to download or reinstall. When a new version is on the site, close the app completely (swipe it up and away in the app switcher) and open it again while online, then do that a second time: the first opening fetches the new version and the second one uses it. Your progress and settings are kept. The version number is at the bottom of Settings (the gear icon on the home screen).
 
-**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v30` to `apprenez-v31`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
+**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v32` to `apprenez-v33`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
 
 ## Updating the verb meanings
 Download the French verbs file from kaikki.org (dictionary → French → part of speech: Verb), then run

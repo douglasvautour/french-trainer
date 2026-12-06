@@ -2,19 +2,26 @@
 (function (root) {
   'use strict';
 
+  // in CEFR order: A1 présent, impératif, futur proche, passé récent, passé composé; A2 imparfait, futur, conditionnel;
+  // B1 plus-que-parfait, subjonctif, conditionnel passé; B2 futur antérieur; C1 passé simple
   const TENSES = [
     ['present', 'présent'],
+    ['imperatif', 'impératif'],
+    ['fproche', 'futur proche'],
+    ['precent', 'passé récent'],
     ['pc', 'passé composé'],
     ['imparfait', 'imparfait'],
     ['futur', 'futur simple'],
     ['cond', 'conditionnel présent'],
     ['pqp', 'plus-que-parfait'],
-    ['fa', 'futur antérieur'],
     ['subj', 'subjonctif présent'],
     ['cp', 'conditionnel passé'],
+    ['fa', 'futur antérieur'],
     ['ps', 'passé simple'],
-    ['imperatif', 'impératif'],
   ].map(([id, label]) => ({ id, label }));
+  // tenses made of a helper verb in the présent + the infinitive: je vais partir, je viens de partir.
+  // Reflexive and object pronouns go in front of the infinitive: je vais me lever, je viens de le faire.
+  const PERIPH = { fproche: { helper: 'aller', de: false }, precent: { helper: 'venir', de: true } };
   const TENSE_LABEL = Object.fromEntries(TENSES.map(t => [t.id, t.label]));
 
   const PRONOUNS = ['je', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'];
@@ -127,10 +134,23 @@
     nous: ['s', 'es'], vous: ['s', 'es', '', 'e'], ils: ['s'], elles: ['es'],
   };
 
+  // the infinitive with the reflexive pronoun in front (me lever, m'habiller), and de / d' for the passé récent
+  function periphTail(v, s, de) {
+    let refl = v.refl ? REFL[s] : null;
+    if (refl && /^[mts]e$/.test(refl) && elides(v.inf, v)) refl = refl[0] + "'";
+    const inner = refl ? (refl.endsWith("'") ? refl + v.inf : refl + ' ' + v.inf) : v.inf;
+    return de ? (elides(inner, v) ? "d'" + inner : 'de ' + inner) : inner;
+  }
   // The conjugated verb (without subject / reflexive pronoun), or null if the form doesn't exist
   function verbPart(v, tense, pronoun) {
     const S = forms(v), s = SLOT[pronoun];
     if (v.impersonal && pronoun !== 'il') return null;
+    if (PERIPH[tense]) {
+      const h = BY_ID[PERIPH[tense].helper], hp = h && forms(h).present[s][0];
+      if (!hp) return null;
+      const f = hp + ' ' + periphTail(v, s, PERIPH[tense].de);
+      return { canon: f, alts: [f] };
+    }
     if (!AUX_TENSE[tense]) {
       const a = S[tense][s];
       return a.length ? { canon: a[0], alts: a } : null;
@@ -153,8 +173,8 @@
   const join = (a, b) => (a.endsWith("'") ? a + b : a + ' ' + b);
 
   // Subject (+ reflexive) pronoun with elision, given the verb part that follows
-  function assemble(pronoun, v, vp) {
-    let refl = v.refl ? REFL[SLOT[pronoun]] : null;
+  function assemble(pronoun, v, vp, tense) {
+    let refl = v.refl && !PERIPH[tense] ? REFL[SLOT[pronoun]] : null;
     if (refl && /^[mts]e$/.test(refl) && elides(vp, v)) refl = refl[0] + "'";
     let subj = pronoun;
     if (subj === 'je' && elides(refl || vp, v)) subj = "j'";
@@ -165,10 +185,10 @@
   function answer(v, tense, pronoun) {
     const p = verbPart(v, tense, pronoun);
     if (!p) return null;
-    const main = assemble(pronoun, v, p.canon);
+    const main = assemble(pronoun, v, p.canon, tense);
     return {
       prefix: main.prefix, blank: p.canon, full: main.full,
-      acceptBlank: p.alts, acceptFull: p.alts.map(x => assemble(pronoun, v, x).full),
+      acceptBlank: p.alts, acceptFull: p.alts.map(x => assemble(pronoun, v, x, tense).full),
     };
   }
 
@@ -209,6 +229,8 @@
       case 'fa': vp = 'will have ' + ppF; break;
       case 'cp': vp = 'would have ' + ppF; break;
       case 'subj': case 'imperatif': vp = base; break;
+      case 'fproche': vp = (pronoun === 'je' ? 'am' : third ? 'is' : 'are') + ' going to ' + base; break;
+      case 'precent': vp = (third ? 'has' : 'have') + ' just ' + ppF; break;
     }
     vp = vp.replace(/\boneself\b/g, EN_SELF[pronoun][0]).replace(/\bone's\b/g, EN_SELF[pronoun][1]);
     const end = ell || / to$/.test(vp) ? '…' : '.';
@@ -255,6 +277,7 @@
     present: ['subj', 'ps', 'imparfait'], pc: ['pqp', 'ps', 'fa'], imparfait: ['cond', 'present', 'ps'],
     futur: ['cond', 'present'], cond: ['futur', 'imparfait'], pqp: ['pc', 'cp'], fa: ['cp', 'futur'],
     subj: ['present', 'imparfait'], cp: ['fa', 'pqp'], ps: ['imparfait', 'pc', 'present'],
+    fproche: ['futur', 'present', 'precent'], precent: ['pc', 'present', 'fproche'],
   };
   const PATTERN_SUFFIX = { er: 'er', ir2: 'ir', re: 're' };
   const fakeCache = {};
@@ -291,6 +314,12 @@
     ['er', 'ir2', 're'].filter(t => t !== v.type).forEach(pt => K.group.push(vp(fakeVerb(v, pt), tense, pronoun)));
     // 5. wrong person
     [0, 1, 2, 3, 4, 5].filter(x => x !== s).forEach(x => K.person.push(vp(v, tense, SLOT_PRONOUN[x])));
+    // helper + infinitive: the infinitive conjugated (je vais mange), de missing or added (je viens manger, je vais de manger)
+    if (PERIPH[tense]) {
+      const hp = c.split(' ')[0], conj = vp(v, 'present', pronoun), tail = periphTail(v, s, false);
+      K.group = [conj && hp + ' ' + (PERIPH[tense].de ? 'de ' : '') + conj.split(' ').pop()].concat(K.group);
+      K.tense.push(hp + ' ' + (PERIPH[tense].de ? tail : periphTail(v, s, true)));
+    }
 
     const out = [], seen = new Set(bad);
     const take = x => { const n = norm(x); if (!x || seen.has(n)) return false; seen.add(n); out.push(x); return true; };
@@ -315,14 +344,14 @@
     const pr = SLOT_PRONOUN[slot];
     const p = verbPart(verb, tense, pr);
     if (!p) return k;
-    let full = assemble(pr, verb, p.canon).full;
+    let full = assemble(pr, verb, p.canon, tense).full;
     if (slot === 2) full = full.replace(/^il/, 'il/elle/on');
     if (slot === 5) full = full.replace(/^ils/, 'ils/elles');
     return full;
   }
 
   const API = {
-    TENSES, TENSE_LABEL, PRONOUNS, SLOT, SLOT_PRONOUN, SLOT_LABEL,
+    TENSES, TENSE_LABEL, PERIPH, periphTail, PRONOUNS, SLOT, SLOT_PRONOUN, SLOT_LABEL,
     VERBS, BY_ID, COMMON, nForms, englishGloss, sortKey, verbPart, assemble, answer, english, check, norm, strip, distractors,
     formKey, parseKey, formLabel, shuffle,
     isHAspire: v => H_ASPIRE.has(v.inf),

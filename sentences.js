@@ -253,6 +253,7 @@
    */
   function build(v, tense, pronoun, pat, mode, specIn) {
     if (tense === 'imperatif') return buildImperative(v, pronoun, pat, mode, specIn);
+    if (V.PERIPH[tense]) return buildPeriph(v, tense, pronoun, pat, mode, specIn);
     if (pat.type.includes('y') && v.inf === 'aller' && (tense === 'futur' || tense === 'cond')) return null; // j'irai, not j'y irai
     const spec = specIn || makeSpec(pat, pronoun); // specIn: replaying a missed question
     // compound tenses with je, tu, nous, vous: give the subject's gender, so agreement can be asked
@@ -356,7 +357,7 @@
   const withInf = (cs, inf) => (cs ? joinPV(cs, inf) : inf);
 
   function buildModal(m, v, tense, pronoun, pat, mode, specIn) {
-    if (tense === 'imperatif' || !modalOk(m.id, v, pat, pronoun)) return null;
+    if (tense === 'imperatif' || V.PERIPH[tense] || !modalOk(m.id, v, pat, pronoun)) return null;
     const mp = V.verbPart(m, tense, pronoun);
     if (!mp) return null;
     let spec = specIn || makeSpec(pat, pronoun);
@@ -392,6 +393,62 @@
       // the classic mistake: the pronouns in front of the modal ("je le peux faire")
       if (cl.length && !AUX_TENSE[tense]) cands.push(joinPV(prefixFor(pronoun, cl, mf, m), mf) + ' ' + v.inf);
       cands = cands.concat(V.shuffle(wrongCl.map(c => joinPV(subj, mf) + ' ' + withInf(c, v.inf)).concat(wrongM.map(w => joinPV(prefixFor(pronoun, [], w, m), w) + ' ' + tail))));
+    }
+    const ok = new Set(q.ans.acceptBlank.map(norm));
+    const out = [], seen = new Set(ok);
+    for (const x of cands) { const n = norm(x); if (!x || seen.has(n)) continue; seen.add(n); out.push(x); if (out.length === 3) break; }
+    return out;
+  }
+
+  /* ---------- Futur proche and passé récent: je vais le faire, je viens d'y aller ---------- */
+  // helper (aller / venir in the présent), then de for the passé récent, then the pronouns and the infinitive
+  const linkDe = (tail, v) => (elides(tail, v) ? "d'" + tail : 'de ' + tail);
+  function buildPeriph(v, tense, pronoun, pat, mode, specIn) {
+    V.forms(v);
+    if (v.impersonal && pronoun !== 'il') return null;
+    const P = V.PERIPH[tense], h = V.BY_ID[P.helper];
+    const hp = V.verbPart(h, 'present', pronoun);
+    if (!hp) return null;
+    const spec = specIn || makeSpec(pat, pronoun);
+    const cl = cliticsOf(spec, pronoun);
+    if (mode === 'pron' && !cl.length) return null;
+    const cs = clitStr(cl, v.inf, v), inner = withInf(cs, v.inf);
+    const tail = P.de ? linkDe(inner, v) : inner;
+    const subj = prefixFor(pronoun, [], hp.canon, h);
+    const full = joinPV(subj, hp.canon) + ' ' + tail;
+    let ans, before = '', after = '';
+    if (mode === 'verb') { ans = { blank: hp.canon, acceptBlank: hp.alts, acceptFull: [full], full }; before = subj; after = tail; }
+    else if (mode === 'pron') {
+      // the passé récent's de goes in the blank, since it becomes d' before y and en
+      const blank = P.de ? (cs ? linkDe(cs, v) : '') : cs;
+      ans = { blank, acceptBlank: [blank], acceptFull: [full], full };
+      before = joinPV(subj, hp.canon); after = v.inf;
+    } else ans = { blank: full, acceptBlank: [full], acceptFull: [full], full };
+    const third = ['il', 'elle', 'on'].includes(pronoun);
+    const en = tense === 'fproche'
+      ? capF(EN_SUBJ[pronoun]) + ' ' + (pronoun === 'je' ? 'am' : third ? 'is' : 'are') + ' going to ' + innerEnglish(v, pat, spec, pronoun, false) + '.'
+      : capF(EN_SUBJ[pronoun]) + ' ' + (third ? 'has' : 'have') + ' just ' + innerEnglish(v, pat, spec, pronoun, true) + '.';
+    return { ans, before, after, english: en, cues: cuesOf(pat, spec), spec, pattern: pat,
+      clitics: cl, vf: { forms: hp.alts }, mode, periph: tense, cs, helper: h.id };
+  }
+  function periphOptions(q, v, tense, pronoun) {
+    const P = V.PERIPH[tense], h = V.BY_ID[q.helper], cl = q.clitics, hf = q.vf.forms[0];
+    const subj = prefixFor(pronoun, [], hf, h);
+    const tailOf = c => { const inner = withInf(c, v.inf); return P.de ? linkDe(inner, v) : inner; };
+    const wrongCl = [];
+    for (let i = 0; i + 1 < cl.length; i++) { const d = cl.slice(); [d[i], d[i + 1]] = [d[i + 1], d[i]]; wrongCl.push(clitStr(d, v.inf, v)); }
+    cl.forEach((w, i) => (SWAP[w] || []).forEach(x => { const d = cl.slice(); d[i] = x; wrongCl.push(clitStr(d, v.inf, v)); }));
+    ['le', 'lui', 'y', 'en'].forEach(x => { if (!cl.includes(x)) wrongCl.push(clitStr(cl.concat([x]), v.inf, v)); });
+    const wrongH = V.distractors(h, 'present', pronoun).concat([V.verbPart(V.BY_ID[P.de ? 'aller' : 'venir'], 'present', pronoun).canon]);
+    let cands;
+    if (q.mode === 'verb') cands = V.shuffle(wrongH.slice());
+    else if (q.mode === 'pron') cands = V.shuffle(wrongCl.map(c => (P.de ? linkDe(c, v) : c)).concat(P.de && q.cs ? [q.cs] : []));
+    else {
+      cands = [];
+      // the classic mistake: the pronouns in front of the helper ("je le vais faire")
+      if (cl.length) cands.push(joinPV(prefixFor(pronoun, cl, hf, h), hf) + ' ' + (P.de ? linkDe(v.inf, v) : v.inf));
+      if (P.de) cands.push(joinPV(subj, hf) + ' ' + withInf(q.cs, v.inf)); // de left out
+      cands = cands.concat(V.shuffle(wrongCl.map(c => joinPV(subj, hf) + ' ' + tailOf(c)).concat(wrongH.map(w => joinPV(prefixFor(pronoun, [], w, h), w) + ' ' + tailOf(q.cs)))));
     }
     const ok = new Set(q.ans.acceptBlank.map(norm));
     const out = [], seen = new Set(ok);
@@ -440,6 +497,7 @@
   }
   function options(q, v, tense, pronoun) {
     if (q.modal) return modalOptions(q, V.BY_ID[q.modal], V.BY_ID[q.inner], tense, pronoun);
+    if (q.periph) return periphOptions(q, v, tense, pronoun);
     const ok = new Set(q.ans.acceptBlank.map(norm));
     let cands = [];
     if (q.imp) {

@@ -14,6 +14,44 @@ window.GUIDE = {
       ex: [['Je mange une pomme.', 'I am eating an apple.'], ['Elle travaille le lundi.', 'She works on Mondays.'], ['J’habite ici depuis deux ans.', 'I have lived here for two years.']],
     },
     {
+      id: 'imperatif', title: 'impératif',
+      use: 'Commands, instructions and suggestions. It has only three forms: tu (one person you know well), nous ("let’s") and vous (several people, or politely to one). There is no subject pronoun.',
+      form: 'The present tense forms without the subject. -er verbs (and aller, offrir, ouvrir) drop the s of the tu form: mange, va. Object pronouns come after the verb, joined by hyphens, and me/te become moi/toi: donne-le-moi, lève-toi. The s comes back before y and en: vas-y, manges-en.',
+      ex: [['Finis tes légumes !', 'Finish your vegetables!'], ['Allons-y !', 'Let’s go!'], ['Donnez-le-moi, s’il vous plaît.', 'Give it to me, please.']],
+    },
+    {
+      id: 'fproche', title: 'futur proche',
+      use: [
+        'What is going to happen: plans, intentions, and things about to happen. In everyday speech it is more common than the futur simple.',
+        { ex: ['Ce soir, je vais regarder un film.', 'Tonight I’m going to watch a film.'] },
+        'It also says that something is about to happen, judging by what you can see.',
+        { ex: ['Attention, tu vas tomber !', 'Careful, you’re going to fall!'] },
+      ],
+      form: [
+        'Aller in the présent + the infinitive.',
+        { table: [['', 'partir'], ['je', 'vais partir'], ['tu', 'vas partir'], ['il, elle, on', 'va partir'], ['nous', 'allons partir'], ['vous', 'allez partir'], ['ils, elles', 'vont partir']] },
+        'Reflexive and object pronouns go in front of the infinitive, not in front of aller.',
+        { ex: ['Je vais me lever. Je vais le faire.', 'I’m going to get up. I’m going to do it.'] },
+        'In the negative, ne … pas goes around aller.',
+        { ex: ['Nous n’allons pas rester longtemps.', 'We aren’t going to stay long.'] },
+      ],
+      ex: [['Il va pleuvoir cet après-midi.', 'It’s going to rain this afternoon.'], ['Qu’est-ce que vous allez faire ce week-end ?', 'What are you going to do this weekend?']],
+    },
+    {
+      id: 'precent', title: 'passé récent',
+      use: [
+        'Something that has just happened, a moment ago. English uses “have just” + the past participle.',
+        { ex: ['Je viens de finir mes devoirs.', 'I’ve just finished my homework.'] },
+      ],
+      form: [
+        'Venir in the présent + de + the infinitive. De becomes d’ before a vowel or a silent h.',
+        { table: [['', 'arriver'], ['je', 'viens d’arriver'], ['tu', 'viens d’arriver'], ['il, elle, on', 'vient d’arriver'], ['nous', 'venons d’arriver'], ['vous', 'venez d’arriver'], ['ils, elles', 'viennent d’arriver']] },
+        'Reflexive and object pronouns go between de and the infinitive. De becomes d’ before y and en too.',
+        { ex: ['Elle vient de se lever. Je viens d’y aller.', 'She has just got up. I’ve just been there.'] },
+      ],
+      ex: [['Le train vient de partir.', 'The train has just left.'], ['Nous venons de lui téléphoner.', 'We’ve just phoned him.']],
+    },
+    {
       id: 'pc', title: 'passé composé',
       use: 'A completed action or event in the past, the everyday spoken past tense. Use it for what happened, especially one-off events or a sequence of events.',
       form: [
@@ -58,12 +96,6 @@ window.GUIDE = {
       ex: [['Quand je suis arrivé, le film avait déjà commencé.', 'When I arrived, the film had already started.'], ['Elle était partie avant midi.', 'She had left before noon.']],
     },
     {
-      id: 'fa', title: 'futur antérieur',
-      use: 'An action that will be finished before a moment in the future — "will have done". Often used after quand or dès que.',
-      form: 'Futur of avoir or être + past participle.',
-      ex: [['J’aurai fini avant ce soir.', 'I will have finished before this evening.'], ['Dès qu’il sera rentré, nous mangerons.', 'As soon as he is (will have) come home, we will eat.']],
-    },
-    {
       id: 'subj', title: 'subjonctif présent',
       use: 'Used after que when the main clause expresses wanting, necessity, feeling, doubt or possibility (je veux que, il faut que, je suis content que, je doute que), and after some conjunctions (pour que, avant que, bien que).',
       form: 'Take the ils form of the présent, drop -ent, add -e, -es, -e, -ions, -iez, -ent. Common irregulars: être (que je sois), avoir (que j’aie), aller (que j’aille), faire (que je fasse), pouvoir (que je puisse).',
@@ -76,16 +108,16 @@ window.GUIDE = {
       ex: [['Si tu m’avais appelé, je serais venu.', 'If you had called me, I would have come.'], ['J’aurais dû partir plus tôt.', 'I should have left earlier.']],
     },
     {
+      id: 'fa', title: 'futur antérieur',
+      use: 'An action that will be finished before a moment in the future — "will have done". Often used after quand or dès que.',
+      form: 'Futur of avoir or être + past participle.',
+      ex: [['J’aurai fini avant ce soir.', 'I will have finished before this evening.'], ['Dès qu’il sera rentré, nous mangerons.', 'As soon as he is (will have) come home, we will eat.']],
+    },
+    {
       id: 'ps', title: 'passé simple',
       use: 'The literary past tense. It does the same job as the passé composé but is used in novels, history and formal writing, not in conversation. You mostly need to recognise it.',
       form: '-er verbs: -ai, -as, -a, -âmes, -âtes, -èrent. Most -ir and -re verbs: -is, -is, -it, -îmes, -îtes, -irent. Some verbs use -us (avoir: il eut, être: il fut).',
       ex: [['Il ouvrit la porte et sortit.', 'He opened the door and went out.'], ['Ils vécurent heureux.', 'They lived happily.']],
-    },
-    {
-      id: 'imperatif', title: 'impératif',
-      use: 'Commands, instructions and suggestions. It has only three forms: tu (one person you know well), nous ("let’s") and vous (several people, or politely to one). There is no subject pronoun.',
-      form: 'The present tense forms without the subject. -er verbs (and aller, offrir, ouvrir) drop the s of the tu form: mange, va. Object pronouns come after the verb, joined by hyphens, and me/te become moi/toi: donne-le-moi, lève-toi. The s comes back before y and en: vas-y, manges-en.',
-      ex: [['Finis tes légumes !', 'Finish your vegetables!'], ['Allons-y !', 'Let’s go!'], ['Donnez-le-moi, s’il vous plaît.', 'Give it to me, please.']],
     },
   ],
   pronouns: [
