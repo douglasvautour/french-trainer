@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '34';
+  const APP_VERSION = '35';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -646,13 +646,10 @@
   }
 
   // the sounds the pronunciation lessons teach; say: what the voice reads for the sound on its own
-  const SOUNDS = {
-    a: { ipa: '[a]', say: 'a', ex: 'papa' }, i: { ipa: '[i]', say: 'i', ex: 'le lit' }, y: { ipa: '[y]', say: 'u', ex: 'la rue' },
-    u: { ipa: '[u]', say: 'ou', ex: 'la roue' }, e: { ipa: '[e]', say: 'é', ex: 'le bébé' },
-  };
+  const SOUNDS = window.LESSON_SOUNDS || { a: { ipa: '[a]', say: 'a', ex: 'papa' } };
   // {x}: silent letters, [x]: the sound being taught
-  const mk = s => esc(s).replace(/\{([^}]*)\}/g, '<span class="sil">$1</span>').replace(/\[([^\]]*)\]/g, '<mark class="snd">$1</mark>');
-  const plain = s => String(s).replace(/[{}[\]]/g, '');
+  const mk = s => esc(s).replace(/\{([^}]*)\}/g, '<span class="sil">$1</span>').replace(/\[([^\]]*)\]/g, '<mark class="snd">$1</mark>').replace(/‿/g, '<span class="lz">‿</span>').replace(/ \| /g, ' <span class="nolz" title="no liaison">|</span> ');
+  const plain = s => String(s).replace(/[{}[\]]/g, '').replace(/‿/g, ' ').replace(/\s*\|\s*/g, ' ');
   const sayMk = s => `<span class="say" data-say="${esc(plain(s))}">${mk(s)}</span>`;
   const LI = {
     book: svg('<path d="M2.5 5.5h6a3.5 3.5 0 0 1 3.5 3.5v11a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 5.5h-6A3.5 3.5 0 0 0 12 9v11a2.5 2.5 0 0 1 2.5-2.5h7z"/>'),
@@ -805,7 +802,14 @@
       if (b.ex) return `<p class="gd-form-ex"><span class="fr" lang="fr">${sayMk(b.ex[0])}</span><span class="en">${esc(b.ex[1])}</span></p>`;
       if (b.words) return `<p class="l-words" lang="fr">${b.words.map(sayMk).join('')}</p>`;
       if (b.ipa) return IPA_NOTE;
-      if (b.table) { const [head, ...rows] = b.table; return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => (k ? `<td>${/[[{ ]/.test(c) && !/^\[[a-z]\]$/.test(c) ? sayMk(c) : mk(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`; } // row labels ([i], é…) are plain text
+      if (b.table) {
+        // row labels ([i], é…) are plain text; sayCols picks the columns you tap to hear, or else cells with markup or spaces
+        // a cell that is only sound symbols ([z], [ø] [œ]) stays literal; enCols are English descriptions
+        const [head, ...rows] = b.table, ipa = c => /^(\[[^\]]+\]\s*)+$/.test(c);
+        const says = (c, k) => (b.sayCols ? b.sayCols.includes(k) : k && !ipa(c) && /[[{ ‿]/.test(c));
+        const en = k => b.enCols && b.enCols.includes(k);
+        return `<table class="gd-table" lang="fr"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, k) => { const v = says(c, k) ? sayMk(c) : !k || ipa(c) || en(k) ? esc(c) : mk(c); return k ? `<td${en(k) ? ' class="en" lang="en"' : ipa(c) ? ' class="ipa"' : ''}>${v}</td>` : `<th>${v}</th>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+      }
       return '';
     }).join('') + '</div>';
   }
@@ -890,6 +894,8 @@
   function openLessonWord(lid, i) {
     const w = LBY[lid].words[i];
     if (w.nd && N.BY_ID[w.nd]) { setModule('nd'); nounId = w.nd; nounFrom = 'lesson'; go('noun'); return; }
+    if (w.aa && A.BY_ID[w.aa]) { setModule('aa'); openAA(w.aa, 'lesson'); return; }
+    if (w.v && V.BY_ID[w.v]) { setModule('vb'); verbId = w.v; verbFrom = 'lesson'; go('verb'); return; }
     lwordRef = { lid, i }; go('lword');
   }
   function viewLWord() {
@@ -914,10 +920,10 @@
   }
 
   /* ---------- Exercises ---------- */
-  const EX_NAME = { listen: 'Listen and choose', same: 'Same or different?', sound: 'Select the sound', silent: 'Tap the silent letters', find: 'Find the sound', dict: 'Dictation', mc: 'Multiple choice' };
+  const EX_NAME = { listen: 'Listen and choose', same: 'Same or different?', sound: 'Select the sound', silent: 'Tap the silent letters', find: 'Find the sound', dict: 'Dictation', mc: 'Multiple choice', liaison: 'Mark the liaisons' };
   const bigSpk = (text, label = 'Listen') => `<button type="button" class="big-spk" data-say="${esc(text)}" aria-label="Play audio">${ICON.spk}<span>${label}</span></button>`;
   const soundBtn = k => `<button type="button" class="snd-spk" data-snd="${k}" aria-label="Hear the sound ${SOUNDS[k].ipa}">${ICON.spk}<span class="snd-ipa">${SOUNDS[k].ipa}</span><span class="snd-ex" lang="fr">as in ${esc(SOUNDS[k].ex)}</span></button>`;
-  const playSound = k => Speech.say([[SOUNDS[k].say], [SOUNDS[k].ex]]);
+  const playSound = k => Speech.say([SOUNDS[k].say ? [SOUNDS[k].say] : null, [SOUNDS[k].ex]].filter(Boolean));
   // scored: one try (quiz); otherwise try again until right, or show the answer (practice). next(ok) moves on.
   function exRender(host, it, o) {
     const fn = EX[it.t];
@@ -959,23 +965,23 @@
   }
   const EX = {
     listen(it, api) {
-      api.body.innerHTML = `<p class="ex-q">Listen, then choose what you heard.</p>${bigSpk(it.say)}${optBtns(it.opts.map(esc))}`;
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Listen, then choose what you heard.')}</p>${bigSpk(it.say)}${optBtns(it.opts.map(esc), !it.en)}`;
       setTimeout(() => Speech.say([[it.say]]), 250);
       wireOpts(api, i => i === it.a, () => optMark($$('.opt', api.body)[it.a], true));
     },
     mc(it, api) {
-      api.body.innerHTML = `<p class="ex-q">${esc(it.q).replace(/«\s*([^»]+?)\s*»/g, (m, w) => `« <span lang="fr">${w}</span> »`)}</p>${optBtns(it.opts.map(esc))}`;
+      api.body.innerHTML = `<p class="ex-q">${esc(it.q).replace(/«\s*([^»]+?)\s*»/g, (m, w) => `« <span lang="fr">${w}</span> »`)}</p>${optBtns(it.opts.map(esc), !it.en)}`;
       wireOpts(api, i => i === it.a, () => optMark($$('.opt', api.body)[it.a], true));
     },
     sound(it, api) {
-      api.body.innerHTML = `<p class="ex-q">Which sound do the highlighted letters make?</p>
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Which sound do the highlighted letters make?')}</p>
         <p class="ex-word" lang="fr">${sayMk(it.w)} ${spkBtn(plain(it.w))}</p>
         <div class="opts snd-opts">${it.opts.map((k, i) => `<div class="snd-row"><button class="opt" data-i="${i}"><span class="mark"></span><span class="txt">${SOUNDS[k].ipa} <small lang="fr">as in ${esc(SOUNDS[k].ex)}</small></span></button><button class="spk snd-play" data-k="${k}" aria-label="Hear ${SOUNDS[k].ipa}">${ICON.spk}</button></div>`).join('')}</div>`;
       $$('.snd-play', api.body).forEach(b => b.onclick = e => { e.stopPropagation(); playSound(b.dataset.k); });
       wireOpts(api, i => it.opts[i] === it.a, () => optMark($$('.opt', api.body)[it.opts.indexOf(it.a)], true));
     },
     same(it, api) {
-      api.body.innerHTML = `<p class="ex-q">Listen to both. Do they sound the same?</p>
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Listen to both. Do they sound the same?')}</p>
         <div class="pair"><button class="pair-w" data-say="${esc(it.a)}">${ICON.spk}<span lang="fr">${esc(it.a)}</span></button><button class="pair-w" data-say="${esc(it.b)}">${ICON.spk}<span lang="fr">${esc(it.b)}</span></button></div>
         ${optBtns(['Same', 'Different'], false)}`;
       setTimeout(() => Speech.say([[it.a], [it.b]]), 250);
@@ -995,7 +1001,7 @@
       let silentMode = false;
       for (const ch of it.w) { if (ch === '{') { silentMode = true; continue; } if (ch === '}') { silentMode = false; continue; } letters.push({ ch, s: silentMode }); }
       const word = plain(it.w);
-      api.body.innerHTML = `<p class="ex-q">Tap every letter you don’t hear, then check.</p>
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Tap every letter you don’t hear, then check.')}</p>
         <p class="ex-letters" lang="fr">${letters.map((x, i) => (/[\s’']/.test(x.ch) ? `<span class="gap">${x.ch === ' ' ? '&nbsp;' : x.ch}</span>` : `<button class="lt" data-i="${i}">${esc(x.ch)}</button>`)).join('')}</p>
         <p class="ex-center">${spkBtn(word)}</p>`;
       act.innerHTML = '<button class="btn primary">Check</button>';
@@ -1011,7 +1017,7 @@
     find(it, api) {
       const toks = it.s.split(' ').map(t => { const m = t.match(/^\[(.+)\]([.,!?…;:]*)$/); return m ? { w: m[1], p: m[2], ok: true } : { w: t, p: '', ok: false }; });
       const want = toks.filter(t => t.ok).length;
-      api.body.innerHTML = `<p class="ex-q">Tap every word with this sound:</p>
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Tap every word with this sound:')}</p>
         <p class="ex-center">${soundBtn(it.snd)}</p>
         <p class="ex-sent" lang="fr">${toks.map((t, i) => `<button class="tok" data-i="${i}">${esc(t.w)}</button>${esc(t.p)}`).join(' ')} ${spkBtn(plain(it.s))}</p>`;
       $('.snd-spk', api.body).onclick = () => playSound(it.snd);
@@ -1029,8 +1035,25 @@
         }
       });
     },
+    liaison(it, api, act) {
+      // words, with a button in each gap; _ in the data marks the gaps that link
+      const parts = it.s.split(/( |_)/).filter(x => x !== '');
+      const words = [], links = [];
+      parts.forEach(x => { if (x === ' ' || x === '_') links.push(x === '_'); else words.push(x); });
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Tap between the words that link together, then check. If none do, just check.')}</p>
+        <p class="ex-lz" lang="fr">${words.map((w, i) => `<span class="lz-w">${esc(w)}</span>${i < links.length ? `<button class="lz-gap" data-i="${i}" aria-label="Link ${esc(w)} and ${esc(words[i + 1])}"><span>‿</span></button>` : ''}`).join('')}</p>
+        <p class="ex-center">${spkBtn(it.s.replace(/_/g, ' '))}</p>`;
+      act.innerHTML = '<button class="btn primary">Check</button>';
+      $$('.lz-gap', api.body).forEach(b => b.onclick = () => { if (!api.over) { b.classList.toggle('sel'); b.classList.remove('bad'); } });
+      const reveal = () => $$('.lz-gap', api.body).forEach(b => { const ok = links[+b.dataset.i]; b.classList.toggle('lz-ok', ok); if (b.classList.contains('sel') && !ok) b.classList.add('bad'); });
+      act.firstChild.onclick = () => {
+        if (api.over) return;
+        const ok = $$('.lz-gap', api.body).every(b => b.classList.contains('sel') === links[+b.dataset.i]);
+        if (ok) { reveal(); act.innerHTML = ''; api.right(); } else api.wrong(() => { reveal(); act.innerHTML = ''; });
+      };
+    },
     dict(it, api, act) {
-      api.body.innerHTML = `<p class="ex-q">Listen, then type what you hear.</p>${bigSpk(it.say)}
+      api.body.innerHTML = `<p class="ex-q">${esc(it.p || 'Listen, then type what you hear.')}</p>${bigSpk(it.say)}
         <div class="field"><input type="text" lang="fr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type it in French"></div>
         <div class="accents">${['à', 'â', 'é', 'è', 'ê', 'î', 'ô', 'ù', 'û', 'ç', '’'].map(c => `<button type="button" class="key acc">${c}</button>`).join('')}</div>`;
       setTimeout(() => Speech.say([[it.say]]), 250);
@@ -3158,7 +3181,7 @@
   const AUX_NAME = { a: 'avoir', e: 'être', E: 'être or avoir' };
   function viewVerb() {
     const v = V.BY_ID[verbId];
-    const backLabel = verbFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = verbFrom === 'quiz' ? 'Quiz' : verbFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const slotLabel = ['je', 'tu', 'il/elle/on', 'nous', 'vous', 'ils/elles'];
     const dotFor = (tense, slot) => {
       const f = data.forms[V.formKey(v.id, tense, slot)];
@@ -3410,7 +3433,7 @@
   function viewAWord() {
     const x = A.BY_ID[aaId];
     loadADefs();
-    const backLabel = aaBack.length ? A.BY_ID[aaBack[aaBack.length - 1]].w : aaFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = aaBack.length ? A.BY_ID[aaBack[aaBack.length - 1]].w : aaFrom === 'quiz' ? 'Quiz' : aaFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const dot = f => { const d = data.forms[A.formKey(x.id, f)]; return !d ? '' : d.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>'; };
     const sayW = (w, f) => `${sayIt(esc(w), w)}${f ? dot(f) : ''}`;
     const groupName = AA_SOURCES[x.group].label;

@@ -687,6 +687,21 @@ mark.snd { background: #dbe9f4; color: inherit; border-radius: 3px; padding: 0 .
 .tok.missed { border-color: var(--good); border-style: dashed; color: var(--good); }
 .ex-dict .field input.bad { border-color: var(--bad); background: var(--bad-soft); }
 .ex-dict .field input.fixed { border-color: var(--bad); background: var(--bad-soft); }
+
+/* lesson tables: English descriptions, and sound symbols */
+.gd-table td.en { font-family: var(--sans); font-size: 14px; color: var(--ink-2); }
+.gd-table td.ipa { font-family: var(--sans); font-size: 15px; color: var(--ink-2); }
+.gd-table tbody th .say { font-family: var(--serif); font-weight: 700; font-size: 19px; color: var(--ink); }
+/* Mark the liaisons */
+.lz { color: var(--accent); font-weight: 700; }
+.nolz { color: var(--bad); font-weight: 400; opacity: .7; }
+.ex-lz { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 10px; margin: 6px 0 0; font-family: var(--serif); font-weight: 700; font-size: 28px; }
+.lz-gap { width: 30px; height: 40px; margin: 0 2px; border-radius: 8px; border: 1px dashed #c9c7c2; background: #fff; color: transparent; font-size: 26px; line-height: 1; display: grid; place-items: center; }
+.lz-gap.sel { color: var(--accent); border-color: var(--accent); border-style: solid; background: var(--accent-soft); }
+.lz-gap.lz-ok { color: var(--good); border-color: var(--good); border-style: solid; background: var(--good-soft); }
+.lz-gap.lz-ok:not(.sel) { border-style: dashed; }
+.lz-gap.bad { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+.l-words { gap: 6px 14px; }
 </style>
 </head>
 <body>
