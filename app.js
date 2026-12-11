@@ -1,6 +1,6 @@
 /* Apprenons le français ! — app */
 (function () {
-  const APP_VERSION = '35';
+  const APP_VERSION = '36';
   'use strict';
   const V = window.Verbs;
   const S = window.Sentences;
@@ -596,14 +596,15 @@
     if ((v === 'home' || v === 'drills') && quiz) quiz = null; // leaving the trainer ends the quiz (answers are already saved)
     if (v === 'quiz' && (view === 'home' || view === 'drills')) newQuiz();
     if (v === 'quiz') refreshQuizIfNeeded();
+    if (v === 'dict') { if (view === 'home') Object.assign(dictState, { q: '', cat: 'all', y: 0, restore: false }); else dictState.restore = true; }
     view = v;
     render();
-    if (!(v === 'settings' && settingsScroll) && !(v === 'list' && listRestore)) window.scrollTo(0, 0);
+    if (!(v === 'settings' && settingsScroll) && !(v === 'list' && listRestore) && !(v === 'dict' && dictState.restore)) window.scrollTo(0, 0);
   }
   function render() {
     const app = $('#app');
     app.innerHTML = '';
-    app.appendChild({ home: viewHome, quiz: viewQuiz, settings: viewSettings, progress: viewProgress, list: viewList, verb: viewVerb, guide: viewGuide, meanings: viewMeanings, noun: viewNoun, nmeanings: viewNMeanings, appsettings: viewAppSettings, drills: viewDrills, lessons: viewLessons, lesson: viewLesson, lword: viewLWord, aaword: viewAWord, aameanings: viewAMeanings, prword: viewPWord, cjword: viewCWord, qsword: viewQWord, drword: viewDWord }[view]());
+    app.appendChild({ home: viewHome, quiz: viewQuiz, settings: viewSettings, progress: viewProgress, list: viewList, verb: viewVerb, guide: viewGuide, meanings: viewMeanings, noun: viewNoun, nmeanings: viewNMeanings, appsettings: viewAppSettings, drills: viewDrills, lessons: viewLessons, lesson: viewLesson, lword: viewLWord, aaword: viewAWord, aameanings: viewAMeanings, prword: viewPWord, cjword: viewCWord, qsword: viewQWord, drword: viewDWord, dict: viewDict }[view]());
   }
 
   let toastTimer;
@@ -656,6 +657,7 @@
     drills: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
     down: svg('<path d="M6 9l6 6 6-6"/>'),
     tick: svg('<path d="M6 12.5l4 4 8-9"/>', 'stroke-width="2.4"'),
+    dict: svg('<path d="M5.5 4.5A1.5 1.5 0 0 1 7 3h11.5v15.5H7A1.5 1.5 0 0 0 5.5 20z"/><path d="M5.5 20A1.5 1.5 0 0 0 7 21.5h11.5v-3"/><path d="M9.5 14l2.5-7 2.5 7M10.3 11.8h3.4"/>'),
     unmark: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.6 2.6L16 9.5"/>'),
   };
 
@@ -681,11 +683,14 @@
             <span class="m-text"><span class="m-title">Lessons</span><span class="m-sub">short lessons by level · ${done} of ${total} done</span></span><span class="m-chev">${ICON.chev}</span></button></li>
           <li><button class="module" data-act="drills"><span class="m-icon">${LI.drills}</span>
             <span class="m-text"><span class="m-title">Drills</span><span class="m-sub">10 modules of practice questions</span></span><span class="m-chev">${ICON.chev}</span></button></li>
+          <li><button class="module" data-act="dict"><span class="m-icon">${LI.dict}</span>
+            <span class="m-text"><span class="m-title">Dictionary</span><span class="m-sub">all ${fmtNum(dictEntries().length)} words, A to Z</span></span><span class="m-chev">${ICON.chev}</span></button></li>
         </ul>
       </main>`);
     $('[data-act="appsettings"]', node).onclick = () => go('appsettings');
     $('[data-act="lessons"]', node).onclick = () => go('lessons');
     $('[data-act="drills"]', node).onclick = () => go('drills');
+    $('[data-act="dict"]', node).onclick = () => go('dict');
     if (c) $('[data-act="resume"]', node).onclick = () => openLesson(c.l.id, c.step);
     const bn = $('[data-act="bk-now"]', node);
     if (bn) {
@@ -890,20 +895,20 @@
   }
 
   /* ---------- A lesson's word: its drill page, or a simple page of its own ---------- */
-  let lwordRef = null;
+  let lwordRef = null, lwordFrom = 'lesson';
   function openLessonWord(lid, i) {
     const w = LBY[lid].words[i];
     if (w.nd && N.BY_ID[w.nd]) { setModule('nd'); nounId = w.nd; nounFrom = 'lesson'; go('noun'); return; }
     if (w.aa && A.BY_ID[w.aa]) { setModule('aa'); openAA(w.aa, 'lesson'); return; }
     if (w.v && V.BY_ID[w.v]) { setModule('vb'); verbId = w.v; verbFrom = 'lesson'; go('verb'); return; }
-    lwordRef = { lid, i }; go('lword');
+    lwordRef = { lid, i }; lwordFrom = 'lesson'; go('lword');
   }
   function viewLWord() {
     const l = LBY[lwordRef.lid], w = l.words[lwordRef.i];
     const node = el(`
       <div class="screen page verb-page">
         <header class="bar">
-          <button class="icon back-text" data-act="back" aria-label="Back to the lesson">${ICON.back}<span>Lesson</span></button>
+          <button class="icon back-text" data-act="back" aria-label="Back to the ${lwordFrom === 'dict' ? 'Dictionary' : 'lesson'}">${ICON.back}<span>${lwordFrom === 'dict' ? 'Dictionary' : 'Lesson'}</span></button>
           <div class="bar-title"></div><div class="bar-right"></div>
         </header>
         <div class="content">
@@ -914,8 +919,202 @@
           <p class="pg-p"><a href="#" class="lk-lesson" lang="fr">${esc(l.title)}</a> · ${l.level} ${L_TYPE[l.type]} ${lessonNo(l)}</p>
         </div>
       </div>`);
-    $('[data-act="back"]', node).onclick = () => go('lesson');
-    $('.lk-lesson', node).onclick = e => { e.preventDefault(); go('lesson'); };
+    $('[data-act="back"]', node).onclick = () => go(lwordFrom);
+    $('.lk-lesson', node).onclick = e => { e.preventDefault(); if (lwordFrom === 'dict') openLesson(l.id, 'learn'); else go('lesson'); };
+    return node;
+  }
+
+  /* ================= Dictionary ================= */
+  // every word in the app, A to Z; search finds headwords, English meanings, and any form (plurals, feminines, conjugations)
+  const fold = s => V.strip(V.norm(String(s || ''))).replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+  const FORMS = {}; // 'v:manger' → [[folded, form], …]
+  function formsOfWord(kind, id) {
+    const k = kind + ':' + id;
+    if (FORMS[k]) return FORMS[k];
+    let out = [];
+    if (kind === 'v') {
+      const v = V.BY_ID[id];
+      if (v) { const S = V.forms(v); v.ppA.forEach(p => out.push(p, p + 'e', p.endsWith('s') ? p : p + 's', p + 'es')); for (const t in S) S[t].forEach(a => a && a.forEach(f => out.push(f))); }
+    } else if (kind === 'n') { const n = N.BY_ID[id]; if (n) N.variants(n).forEach(x => N.altsOf(n, x).forEach(f => out.push(f))); }
+    else if (kind === 'a') { const a = A.BY_ID[id]; if (a) A.formsOf(a).forEach(f => out.push(A.wordOf(a, f))); }
+    else if (kind === 'q') out = id === 'quel' ? QS.QUEL.slice() : id === 'lequel' ? QS.LEQUEL.slice() : [];
+    const seen = new Set();
+    FORMS[k] = out.filter(Boolean).map(f => [/[^\x00-\x7f]/.test(f) ? fold(f) : f.toLowerCase(), f]).filter(([s]) => !seen.has(s) && seen.add(s));
+    return FORMS[k];
+  }
+  // the first form of a word that starts with what was typed
+  const formHit = (kind, id, q) => { if (!q || !id || !kind) return null; const f = formsOfWord(kind, id).find(([s]) => s.startsWith(q)); return f ? f[1] : null; };
+  const FORM_KIND = { v: 'v', n: 'n', a: 'a', qs: 'q' };
+
+  const DICT_CATS = [['all', 'All'], ['n', 'Nouns'], ['v', 'Verbs'], ['a', 'Adjectives', 'Adj.'], ['d', 'Adverbs', 'Adv.'], ['o', 'Other']];
+  let DICT = null;
+  function dictEntries() {
+    if (DICT) return DICT;
+    const out = [], seen = new Set();
+    const add = (k, id, w, en, tag, cat, extra) => {
+      const sw = w.replace(/^(se |s’|s'|le |la |les |l’|l')/i, '');
+      const dk = fold(w) + '|' + tag;
+      if (seen.has(dk)) return;
+      seen.add(dk);
+      out.push(Object.assign({ k, id, w, en: en || '', tag, cat, key: fold(sw).replace(/[^a-z0-9]/g, ''), fw: fold(sw), ff: fold(w), fe: fold(en) }, extra));
+    };
+    V.VERBS.forEach(v => add('v', v.id, v.id, V.englishGloss(v), 'v.', 'v'));
+    N.NOUNS.forEach(n => add('n', n.id, n.w, n.en + (n.fem ? ' · f. ' + n.fem : ''), 'n.' + n.g + '.' + (n.pluralOnly ? 'pl.' : ''), 'n'));
+    A.WORDS.forEach(x => add('a', x.id, x.w, x.en, x.t === 'a' ? 'adj.' : 'adv.', x.t === 'a' ? 'a' : 'd'));
+    P.WORDS.forEach(x => add('p', x.id, x.w, x.en, 'prep.', 'o'));
+    CJ.WORDS.forEach(x => add('cj', x.id, x.w, x.en, x.kind === 'p' ? 'prep.' : 'conj.', 'o'));
+    QS.WORDS.forEach(x => add('qs', x.id, x.w, x.en, 'question', 'o'));
+    [['ng', 'negation'], ['rl', 'relative'], ['cp', 'comparison']].forEach(([m, tag]) => { if (DRILL[m]) DRILL[m].WORDS.forEach(x => add(m, x.id, x.w, x.en, tag, 'o')); });
+    LESSONS.forEach(l => (l.words || []).forEach((w, i) => {
+      if ((w.nd && N.BY_ID[w.nd]) || (w.aa && A.BY_ID[w.aa]) || (w.v && V.BY_ID[w.v])) return;
+      add('l', l.id + '#' + i, w.w, w.en, 'lesson', 'o', { lid: l.id, i });
+    }));
+    const CO = { v: 0, n: 1, a: 2, d: 3, o: 4 };
+    out.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.ff < b.ff ? -1 : a.ff > b.ff ? 1 : CO[a.cat] - CO[b.cat]));
+    out.forEach((e, i) => { e.o = i; const c = e.key[0] || ''; e.letter = /[a-z]/.test(c) ? c.toUpperCase() : '#'; });
+    DICT = out;
+    return out;
+  }
+  // Seen (some forms still being practised) and Done (some forms done), across every drill module
+  function dictStatus() {
+    const st = {};
+    const add = (k, f) => { const s = st[k] || (st[k] = {}); if (f.learnedAt) s.done = true; else s.seen = true; };
+    MODS.forEach(m => {
+      const forms = (m === mod ? data : dataFor(load(KEYS[m].d, {}))).forms || {};
+      for (const key in forms) {
+        const [a, b] = key.split('|');
+        if (m === 'pr') { if (P.BY_ID[b]) add('p:' + b, forms[key]); continue; }
+        add((m === 'vb' || m === 'vp' ? 'v' : m === 'nd' ? 'n' : m === 'aa' ? 'a' : m) + ':' + a, forms[key]);
+      }
+    });
+    return st;
+  }
+  const dictState = { q: '', cat: 'all', y: 0, restore: false };
+  function dictFilter() {
+    const q = fold(dictState.q);
+    const list = dictEntries().filter(e => dictState.cat === 'all' || e.cat === dictState.cat);
+    if (!q) return list.map(e => ({ e }));
+    const qk = q.replace(/[^a-z0-9]/g, '');
+    const wordStart = new RegExp('(^|[^a-z])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const out = [];
+    for (const e of list) {
+      let r = -1, hint = null;
+      if (e.fw === q || e.ff === q) r = 0;
+      else if (e.fw.startsWith(q) || e.ff.startsWith(q) || (qk && e.key.startsWith(qk))) r = 1;
+      else {
+        const h = formHit(FORM_KIND[e.k], e.id, q);
+        if (h) { hint = h; r = fold(h) === q ? 0 : 2; }
+        else if (wordStart.test(e.fe)) r = 3;
+        else if (e.ff.includes(q) || e.fe.includes(q)) r = 4;
+      }
+      if (r > 0 && !hint && FORM_KIND[e.k]) { const x = formsOfWord(FORM_KIND[e.k], e.id).find(([s]) => s === q); if (x && x[1] !== e.w) { r = 0; hint = x[1]; } }
+      if (r >= 0) out.push({ e, r, hint });
+    }
+    return out.sort((a, b) => a.r - b.r || a.e.o - b.e.o);
+  }
+  function openDictEntry(e) {
+    dictState.y = window.scrollY;
+    if (e.k === 'v') { setModule('vb'); verbId = e.id; verbFrom = 'dict'; go('verb'); }
+    else if (e.k === 'n') { setModule('nd'); nounId = e.id; nounFrom = 'dict'; go('noun'); }
+    else if (e.k === 'a') { setModule('aa'); openAA(e.id, 'dict'); }
+    else if (e.k === 'p') { setModule('pr'); openPR(e.id, 'dict'); }
+    else if (e.k === 'cj') { setModule('cj'); openCJ(e.id, 'dict'); }
+    else if (e.k === 'qs') { setModule('qs'); openQS(e.id, 'dict'); }
+    else if (e.k === 'l') { lwordRef = { lid: e.lid, i: e.i }; lwordFrom = 'dict'; go('lword'); }
+    else { setModule(e.k); openDR(e.id, 'dict'); }
+  }
+  function viewDict() {
+    const st = dictStatus();
+    const node = el(`
+      <div class="screen page list-page dict-page">
+        <header class="bar">
+          <button class="icon back-text" data-act="back" aria-label="Back to Home">${ICON.back}<span>Home</span></button>
+          <div class="bar-title">Dictionary</div><div class="bar-right"></div>
+        </header>
+        <div class="list-tools">
+          <label class="search"><span class="sr">Search</span>
+            <input type="search" placeholder="Search in French or English" value="${esc(dictState.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </label>
+          <div class="dchips" role="group" aria-label="Show">${DICT_CATS.map(([id, label, short]) => `<button type="button" class="dchip${dictState.cat === id ? ' on' : ''}" data-cat="${id}" aria-pressed="${dictState.cat === id}"${short ? ` aria-label="${label}"` : ''}>${short || label}</button>`).join('')}</div>
+          <p class="list-count muted dict-count"><span data-count></span><span class="dict-legend"><span><i class="rdot"></i>Seen</span><span><i class="ldot"></i>Done</span></span></p>
+        </div>
+        <ul class="dict-list" role="list"></ul>
+        <p class="empty list-empty" hidden>No matches.</p>
+        <nav class="az" aria-label="Jump to a letter"></nav>
+      </div>`);
+    const box = $('.dict-list', node), tools = $('.list-tools', node), az = $('.az', node), empty = $('.list-empty', node);
+    const RH = 62, HH = 30;
+    let rows = [], offs = [], total = 0, range = '';
+    const rowHtml = (x, i) => {
+      if (x.h) return `<li class="dct-h" style="top:${offs[i]}px" aria-hidden="true">${x.h}</li>`;
+      const e = x.e, s = st[e.k + ':' + e.id] || {};
+      return `<li class="dct" style="top:${offs[i]}px" data-i="${i}"><span class="dct-text"><span class="dct-w"><span class="f" lang="fr">${esc(e.w)}</span><span class="dct-tag">${esc(e.tag)}</span>${s.seen ? '<i class="rdot" title="Seen"></i>' : ''}${s.done ? '<i class="ldot" title="Done"></i>' : ''}</span>`
+        + `<span class="meta">${x.hint ? `<b lang="fr">${esc(x.hint)}</b> · ` : ''}${esc(e.en)}</span></span><span class="row-chev">${ICON.chev}</span></li>`;
+    };
+    const draw = force => {
+      const r = box.getBoundingClientRect();
+      const a = -r.top - 600, b = -r.top + window.innerHeight + 600;
+      let lo = 0, hi = rows.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (offs[m + 1] <= a) lo = m + 1; else hi = m; }
+      let end = lo; while (end < rows.length && offs[end] < b) end++;
+      const key = lo + ':' + end;
+      if (!force && key === range) return;
+      range = key;
+      let h = ''; for (let i = lo; i < end; i++) h += rowHtml(rows[i], i);
+      box.innerHTML = h;
+    };
+    const stickyH = () => (parseFloat(getComputedStyle(tools).top) || 0) + tools.offsetHeight;
+    const jump = L => {
+      let i = rows.findIndex(x => x.h && x.h >= L);
+      if (i < 0) i = rows.length - 1;
+      window.scrollTo(0, Math.max(0, box.getBoundingClientRect().top + window.scrollY + offs[i] - stickyH()));
+    };
+    const build = () => {
+      const res = dictFilter(), heads = !dictState.q.trim();
+      rows = []; let last = null;
+      res.forEach(x => { if (heads && x.e.letter !== last) { last = x.e.letter; rows.push({ h: last }); } rows.push(x); });
+      offs = [0]; rows.forEach(x => offs.push(offs[offs.length - 1] + (x.h ? HH : RH)));
+      total = offs[offs.length - 1];
+      box.style.height = total + 'px';
+      $('[data-count]', node).textContent = `${fmtNum(res.length)} ${res.length === 1 ? 'word' : 'words'}`;
+      empty.hidden = res.length > 0;
+      const have = new Set(rows.filter(x => x.h).map(x => x.h));
+      az.hidden = !heads || !rows.length;
+      az.innerHTML = (have.has('#') ? ['#'] : []).concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).map(L => `<span data-l="${L}"${have.has(L) ? '' : ' class="off"'}>${L}</span>`).join('');
+      draw(true);
+    };
+    build();
+    let raf = 0;
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (box.isConnected) draw(); }); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    const cleanup = new MutationObserver(() => { if (!node.isConnected) { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cleanup.disconnect(); } });
+    cleanup.observe(document.getElementById('app'), { childList: true });
+    box.addEventListener('click', ev => { const li = ev.target.closest('.dct'); if (li) openDictEntry(rows[+li.dataset.i].e); });
+    // the A–Z strip: tap or slide a finger down it
+    const azAt = (x, y) => { const t = document.elementFromPoint(x, y); return t && t.dataset && t.dataset.l; };
+    let lastL = null;
+    const azGo = ev => { const p = ev.touches ? ev.touches[0] : ev; const L = azAt(p.clientX, p.clientY); if (L && L !== lastL) { lastL = L; jump(L); } };
+    az.addEventListener('touchstart', ev => { ev.preventDefault(); lastL = null; azGo(ev); }, { passive: false });
+    az.addEventListener('touchmove', ev => { ev.preventDefault(); azGo(ev); }, { passive: false });
+    az.addEventListener('click', ev => { lastL = null; azGo(ev); });
+    $('[data-act="back"]', node).onclick = () => go('home');
+    $$('.dchip', node).forEach(b => b.onclick = () => {
+      dictState.cat = b.dataset.cat;
+      $$('.dchip', node).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      build(); window.scrollTo(0, 0);
+    });
+    const search = $('input[type=search]', node);
+    let t;
+    search.oninput = () => { clearTimeout(t); t = setTimeout(() => { dictState.q = search.value; build(); window.scrollTo(0, 0); }, 150); };
+    if (dictState.restore) { dictState.restore = false; requestAnimationFrame(() => { window.scrollTo(0, dictState.y); draw(true); }); }
+    // build the conjugation index a little at a time, so searching for a form is instant later
+    if (!FORMS.__warm) {
+      FORMS.__warm = true;
+      let i = 0;
+      const step = () => { const end = Math.min(V.VERBS.length, i + 250); for (; i < end; i++) formsOfWord('v', V.VERBS[i].id); if (i < V.VERBS.length) setTimeout(step, 30); };
+      setTimeout(step, 400);
+    }
     return node;
   }
 
@@ -2931,8 +3130,16 @@
   const CHUNK = 80;
 
   function listItems() {
-    const q = V.strip(V.norm(listSearch));
-    const match = (...xs) => !q || xs.some(x => V.strip((x || '').toLowerCase()).includes(q));
+    const q = fold(listSearch);
+    const textMatch = (...xs) => !q || xs.some(x => fold(x).includes(q));
+    // a list item also shows when what was typed starts one of its forms (mangeons → manger, chevaux → cheval)
+    const match = function (...xs) {
+      if (textMatch(...xs)) return true;
+      const it = this, k = it && (it.verb ? ['v', it.verb] : it.noun ? ['n', it.noun] : it.aa ? ['a', it.aa] : it.qs ? ['q', it.qs] : null);
+      const h = k && formHit(k[0], k[1], q);
+      if (h) { it.sub = h + ' · ' + it.sub; return true; }
+      return false;
+    };
     if (isDrill(mod)) {
       const D = DRILL[mod];
       const item = id => { const x = D.BY_ID[id]; return x && { key: id, dr: id, title: x.w, sub: `${x.en} · ${D.GROUP[x.group].label}`, fr: true, star: isCustom(id), match: x.w }; };
@@ -2947,7 +3154,7 @@
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, dr: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
       else it = groupIds(listKey).map(item).filter(Boolean);
-      return it.filter(x => match(x.title, x.sub, x.match));
+      return it.filter(x => match.call(x, x.title, x.sub, x.match));
     }
     if (mod === 'qs') {
       const item = id => { const x = QS.BY_ID[id]; return x && { key: id, qs: id, title: x.w, sub: `${x.en} · ${QS.GROUP[x.group].label}`, fr: true, star: isCustom(id), match: x.w }; };
@@ -2962,7 +3169,7 @@
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, qs: m.v === 'yn' ? null : m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
       else it = groupIds(listKey).map(item).filter(Boolean);
-      return it.filter(x => match(x.title, x.sub, x.match));
+      return it.filter(x => match.call(x, x.title, x.sub, x.match));
     }
     if (mod === 'cj') {
       const item = id => { const x = CJ.BY_ID[id]; return x && { key: id, cj: id, title: x.w, sub: `${x.en} · ${x.kind === 'p' ? 'preposition' : 'conjunction'}`, fr: true, star: isCustom(id), match: x.w }; };
@@ -2977,7 +3184,7 @@
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, cj: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
       else it = groupIds(listKey).map(item).filter(Boolean);
-      return it.filter(x => match(x.title, x.sub, x.match));
+      return it.filter(x => match.call(x, x.title, x.sub, x.match));
     }
     if (mod === 'pr') {
       const G = (window.GUIDE && window.GUIDE.preps) || [];
@@ -2995,7 +3202,7 @@
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, guide: m.v, title: m.full, fr: true, sub: m.en, match: m.full }; });
       } else if (listKey === 'custom') it = data.custom.map(item).filter(Boolean);
       else it = groupIds(listKey).map(item).filter(Boolean);
-      return it.filter(x => match(x.title, x.sub, x.match));
+      return it.filter(x => match.call(x, x.title, x.sub, x.match));
     }
     if (mod === 'aa') {
       const wordItem = id => { const x = A.BY_ID[id]; return x && { key: id, aa: id, title: x.w, sub: `${x.en} · ${x.t === 'a' ? 'adjective' : 'adverb'}`, fr: true, star: isCustom(id), match: x.w }; };
@@ -3014,7 +3221,7 @@
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, aa: m.v, title: m.full, fr: true, sub: [m.en, (AA_LABEL[m.lk] || [''])[0]].filter(Boolean).join(' · '), match: m.v }; });
       } else if (listKey === 'custom') it = data.custom.map(wordItem).filter(Boolean);
       else it = groupIds(listKey).map(wordItem);
-      return it.filter(x => match(x.title, x.sub, x.match));
+      return it.filter(x => match.call(x, x.title, x.sub, x.match));
     }
     if (mod === 'nd') {
       const withArt = n => N.join(N.determiner('def', n, n.pluralOnly ? 'p' : 's'), n.pluralOnly ? n.w : n.w);
@@ -3034,7 +3241,7 @@
         it = missedKeys().map(k => { const m = data.missed[k]; return { key: k, noun: m.v, title: m.full, fr: true, sub: `${m.en} · ${(N.KIND[m.kind] || {}).label || ''}`, match: m.v }; });
       } else if (listKey === 'custom') it = data.custom.map(nounItem).filter(Boolean);
       else it = groupIds(listKey).map(nounItem);
-      return it.filter(x => match(x.title, x.sub, x.match));
+      return it.filter(x => match.call(x, x.title, x.sub, x.match));
     }
     const verbItem = id => {
       const v = V.BY_ID[id];
@@ -3071,7 +3278,7 @@
     } else {
       items = groupIds(listKey).map(verbItem);
     }
-    return items.filter(it => match(it.title, it.sub, it.match));
+    return items.filter(it => match.call(it, it.title, it.sub, it.match));
   }
 
   function viewList() {
@@ -3181,7 +3388,7 @@
   const AUX_NAME = { a: 'avoir', e: 'être', E: 'être or avoir' };
   function viewVerb() {
     const v = V.BY_ID[verbId];
-    const backLabel = verbFrom === 'quiz' ? 'Quiz' : verbFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = verbFrom === 'quiz' ? 'Quiz' : verbFrom === 'dict' ? 'Dictionary' : verbFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const slotLabel = ['je', 'tu', 'il/elle/on', 'nous', 'vous', 'ils/elles'];
     const dotFor = (tense, slot) => {
       const f = data.forms[V.formKey(v.id, tense, slot)];
@@ -3316,7 +3523,7 @@
   function viewNoun() {
     const n = N.BY_ID[nounId];
     loadNDefs();
-    const backLabel = nounFrom === 'quiz' ? 'Quiz' : nounFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = nounFrom === 'quiz' ? 'Quiz' : nounFrom === 'dict' ? 'Dictionary' : nounFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const dot = v => { const f = data.forms[N.formKey(n.id, v)]; return !f ? '' : f.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>'; };
     const cellFor = v => {
       const w = N.wordOf(n, v), alts = N.altsOf(n, v);
@@ -3433,7 +3640,7 @@
   function viewAWord() {
     const x = A.BY_ID[aaId];
     loadADefs();
-    const backLabel = aaBack.length ? A.BY_ID[aaBack[aaBack.length - 1]].w : aaFrom === 'quiz' ? 'Quiz' : aaFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = aaBack.length ? A.BY_ID[aaBack[aaBack.length - 1]].w : aaFrom === 'quiz' ? 'Quiz' : aaFrom === 'dict' ? 'Dictionary' : aaFrom === 'lesson' ? 'Lesson' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const dot = f => { const d = data.forms[A.formKey(x.id, f)]; return !d ? '' : d.learnedAt ? '<i class="ldot" title="Done"></i>' : '<i class="rdot" title="Seen"></i>'; };
     const sayW = (w, f) => `${sayIt(esc(w), w)}${f ? dot(f) : ''}`;
     const groupName = AA_SOURCES[x.group].label;
@@ -3540,7 +3747,7 @@
     const x = P.BY_ID[prId];
     const G = (window.GUIDE && window.GUIDE.preps) || [];
     const items = G.flatMap(g => g.items);
-    const backLabel = prBack.length ? prBack[prBack.length - 1] : prFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = prBack.length ? prBack[prBack.length - 1] : prFrom === 'quiz' ? 'Quiz' : prFrom === 'dict' ? 'Dictionary' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     // à and de join with le and les; so do compound prepositions ending in de
     const joins = /(^|\s)(à|de)$/.test(x.w) ? ['le', 'la', "l'", 'les'].map(a => P.contract(x.w, a)) : null;
     const egN = { le: 'cinéma', la: 'gare', "l'": 'école', les: 'toilettes' };
@@ -3587,7 +3794,7 @@
     const x = CJ.BY_ID[cjId];
     const G = (window.GUIDE && window.GUIDE.conj) || [];
     const items = G.flatMap(g => g.items);
-    const backLabel = cjBack.length ? cjBack[cjBack.length - 1] : cjFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = cjBack.length ? cjBack[cjBack.length - 1] : cjFrom === 'quiz' ? 'Quiz' : cjFrom === 'dict' ? 'Dictionary' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const G0 = CJ.GROUP[x.group];
     const isP = x.kind === 'p';
     const mood = isP ? 'Followed by a noun or an infinitive' : x.mood === '-' ? 'Joins words, phrases or sentences' : `Followed by the <b>${CJ.MOOD_NAME[x.mood]}</b>`;
@@ -3644,7 +3851,7 @@
     const x = QS.BY_ID[qsId];
     const G = (window.GUIDE && window.GUIDE.ques) || [];
     const items = G.flatMap(g => g.items);
-    const backLabel = qsBack.length ? qsBack[qsBack.length - 1] : qsFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = qsBack.length ? qsBack[qsBack.length - 1] : qsFrom === 'quiz' ? 'Quiz' : qsFrom === 'dict' ? 'Dictionary' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const G0 = QS.GROUP[x.group];
     const kindName = x.group === 'answer' ? 'answer' : x.group === 'yn' ? 'question marker' : 'question word';
     const FORMS = { quel: [['masculine', 'quel', 'Quel âge as-tu ?'], ['feminine', 'quelle', 'Quelle heure est-il ?'], ['masc. plural', 'quels', 'Quels films aimes-tu ?'], ['fem. plural', 'quelles', 'Quelles langues parles-tu ?']],
@@ -3695,7 +3902,7 @@
     const D = DRILL[mod], x = D.BY_ID[drId];
     const G = (window.GUIDE && window.GUIDE[{ ng: 'neg', rl: 'rel', cp: 'comp' }[mod]]) || [];
     const items = G.flatMap(g => g.items);
-    const backLabel = drBack.length ? drBack[drBack.length - 1] : drFrom === 'quiz' ? 'Quiz' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
+    const backLabel = drBack.length ? drBack[drBack.length - 1] : drFrom === 'quiz' ? 'Quiz' : drFrom === 'dict' ? 'Dictionary' : sourcesFor()[listKey] ? sourcesFor()[listKey].label : 'Back';
     const G0 = D.GROUP[x.group];
     const terms = it => (it.title + ' · ' + (it.list || '')).toLowerCase().replace(/’/g, "'").replace(/[?!.():]/g, ' ').split(/[,·/→+]| or | and /).map(t => t.trim());
     const w = x.w.toLowerCase();

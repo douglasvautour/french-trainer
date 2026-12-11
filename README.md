@@ -9,7 +9,7 @@ Claude (Anthropic’s AI assistant) contributed:
 - the lesson drafts, the grammar guides and the hand-written sentences of the Prepositions, Conjunctions, Questions, Negation, Relative Pronouns and Comparisons modules
 - audio with the device’s French voices, and the mockups used to plan each module
 
-All progress is stored on the device. The app opens on two folders:
+All progress is stored on the device. The app opens on three folders:
 
 **Lessons** – short lessons in order, grouped by level (A1, A2…). Each has up to four steps: Learn (the explanation), Practice (a passage to read and hear, and exercises with no score), Quiz, and Words (the lesson's new words). Reaching the end marks a lesson done, whatever the score, and adds its words to the From Lessons group in the drills. The tick button on the Lessons page marks lessons as not done again. Home shows a card that goes back to the lesson you were on.
 
@@ -24,6 +24,8 @@ All progress is stored on the device. The app opens on two folders:
 - **Negation** – *ne … pas* and *pas de*, *jamais, plus, rien, personne*, *ne … que, aucun, ni … ni*, word order, and short answers, with Make it Negative and an optional familiar register (no *ne*)
 - **Relative Pronouns** – *qui, que, où, dont, ce qui / ce que*, *lequel* after a preposition, and past participle agreement after *que*, with Join the Sentences
 - **Comparisons** – comparing qualities, actions and amounts, superlatives, *meilleur / mieux / pire*, and *le même, comme, de plus en plus*, with Make the Comparison
+
+**Dictionary** – every word in the app in one A-to-Z list (verbs, nouns, adjectives, adverbs, the small words from the drills, and words that appear only in lessons), with filters and an A–Z strip for jumping to a letter. Search works in French or English, with or without accents, and finds a word from any of its forms (mangeons → manger, chevaux → cheval, belle → beau). Dots show words you've seen or done in the drills. Tapping a word opens its page. The word lists in the drills find words from their forms too.
 
 Backups (the gear icon on the home screen → Save Backup) are one .zip with a JSON file per module and one for lessons; Restore takes the .zip or a single file.
 
@@ -65,7 +67,7 @@ Always open the app from the Home Screen icon.
 ## Updating
 **On iPhone:** there’s nothing to download or reinstall. When a new version is on the site, close the app completely (swipe it up and away in the app switcher) and open it again while online, then do that a second time: the first opening fetches the new version and the second one uses it. Your progress and settings are kept. The version number is at the bottom of Settings (the gear icon on the home screen).
 
-**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v35` to `apprenez-v36`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
+**On the site:** upload the changed files, then change `VERSION` in `sw.js` (for example from `apprenez-v36` to `apprenez-v37`); the internal names that start with `apprenez` stay as they are, so existing progress and backups keep working.
 
 ## Updating the verb meanings
 Download the French verbs file from kaikki.org (dictionary → French → part of speech: Verb), then run

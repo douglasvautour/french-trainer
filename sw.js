@@ -1,5 +1,5 @@
 /* Offline support: cache the app shell, and Google Fonts once they've loaded. */
-const VERSION = 'apprenez-v35';
+const VERSION = 'apprenez-v36';
 const SHELL = [
   './', 'index.html', 'app.js', 'verbs.js', 'verbs-data.js', 'sentences.js', 'guide.js', 'definitions.js', 'nouns-data.js', 'nouns.js', 'levels.js', 'adjadv-data.js', 'adjadv.js', 'adjadv-defs.js', 'preps-data.js', 'preps.js', 'guide-preps.js', 'conj-data.js', 'conj.js', 'guide-conj.js', 'ques-data.js', 'ques.js', 'guide-ques.js', 'drills.js', 'neg-data.js', 'rel-data.js', 'comp-data.js', 'guide-neg.js', 'guide-rel.js', 'guide-comp.js', 'lessons-data.js', 'noun-defs.js', 'manifest.webmanifest',
   'fonts/montserrat-400.woff', 'fonts/montserrat-600.woff', 'fonts/crimson-400.woff', 'fonts/crimson-700.woff',

@@ -702,6 +702,31 @@ mark.snd { background: #dbe9f4; color: inherit; border-radius: 3px; padding: 0 .
 .lz-gap.lz-ok:not(.sel) { border-style: dashed; }
 .lz-gap.bad { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
 .l-words { gap: 6px 14px; }
+
+/* ---------- Dictionary ---------- */
+.dchips { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.dchips::-webkit-scrollbar { display: none; }
+.dchip { flex: none; font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); }
+.dchip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.dict-count { display: flex; justify-content: space-between; align-items: center; }
+.dict-legend { display: inline-flex; gap: 12px; }
+.dict-legend span { display: inline-flex; align-items: center; }
+.dict-legend i { margin: 0 5px 0 0; }
+.dict-list { list-style: none; margin: 0 0 calc(var(--sb) + 40px); padding: 0; position: relative; }
+.dct, .dct-h { position: absolute; left: 0; right: 0; box-sizing: border-box; }
+.dct { height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 calc(var(--sr) + 34px) 0 calc(var(--sl) + 20px); border-bottom: 1px solid var(--line); background: #fff; cursor: pointer; }
+.dct:active { background: var(--soft); }
+.dct-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dct-w { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+.dct-w .f { font-family: var(--serif); font-weight: 600; font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.dct-tag { flex: none; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-left: 8px; line-height: 16px; }
+.dct .meta { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dct .meta b { font-weight: 600; color: var(--ink-2); }
+.dct-h { height: 30px; line-height: 30px; padding-left: calc(var(--sl) + 20px); font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--accent); background: var(--soft); border-bottom: 1px solid var(--line); }
+.az { position: fixed; right: calc(var(--sr) + 2px); top: calc(var(--st) + 200px); bottom: calc(var(--sb) + 16px); z-index: 5; width: 22px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.az[hidden] { display: none; }
+.az span { font-size: 10.5px; font-weight: 600; color: var(--accent); line-height: 1; padding: 1px 4px; cursor: pointer; }
+.az span.off { color: #c4c2bd; }
 </style>
 </head>
 <body>
